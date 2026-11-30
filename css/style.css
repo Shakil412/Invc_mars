@@ -27,3 +27,12 @@
     }
 
 }
+
+
+@media print {
+
+    #discountRow.hide-discount-print {
+        display: none !important;
+    }
+
+}
