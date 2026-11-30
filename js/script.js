@@ -18,15 +18,26 @@ const due = Math.max(0, total - advance);
 
 // Update discount on printed invoice
 
-document.getElementById("discountPrint").textContent =
-    "- " + appliedDiscount.toLocaleString("en-BD") + " Tk";
+const discountValue =
+    Number(document.getElementById("discount").value) || 0;
 
-// Hide discount from PDF when no discount is applied
+const discountRow = document.getElementById("discountRow");
+const discountPrint = document.getElementById("discountPrint");
 
-document.getElementById("discountRow").classList.toggle(
-    "hide-discount-print",
-    appliedDiscount <= 0
-);
+if (discountValue > 0) {
+
+    discountRow.classList.remove("hide-discount-print");
+
+    discountPrint.textContent =
+        "- " + discountValue.toLocaleString("en-BD") + " Tk";
+
+} else {
+
+    discountRow.classList.add("hide-discount-print");
+
+    discountPrint.textContent = "";
+
+}
 
 document.getElementById("discount")
     .addEventListener("input", calculate);
