@@ -557,7 +557,7 @@ async function downloadInvoicePDF() {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         // Capture the actual mounted invoice, without html2pdf's second clone.
         const canvas = await window.html2canvas(copy, {
-            scale: 1.5, backgroundColor: '#ffffff', useCORS: true,
+            scale: 3, backgroundColor: '#ffffff', useCORS: true,
             scrollX: 0, scrollY: 0, windowWidth: 794,
             windowHeight: Math.max(1123, copy.scrollHeight + 40),
             width: copy.offsetWidth, height: copy.scrollHeight
