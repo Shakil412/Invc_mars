@@ -551,7 +551,7 @@ async function downloadInvoicePDF() {
         if (document.body.classList.contains('manual-weight-mode')) copy.classList.add('manual-weight-mode');
         host.appendChild(copy);
         document.body.appendChild(host);
-        await Promise.all(Array.from(copy.images, img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+        await Promise.all(Array.from(copy.querySelectorAll('img'), img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
         if (document.fonts) await document.fonts.ready;
         const filename = ($('inv').value.trim() || 'MARS-Invoice').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
         await window.html2pdf().set({
