@@ -124,3 +124,29 @@
     }
 }
 
+
+/* Manual Total Weight Charge */
+
+#manualWeightCharge {
+    width: 150px;
+    text-align: right;
+}
+
+.grams:disabled,
+#weightRate:disabled {
+    background: #eeeeee;
+    color: #999999;
+    cursor: not-allowed;
+}
+
+/* Weight Charge PDF Visibility */
+
+@media print {
+
+    #weightChargeRow.hide-weight,
+    #manualWeightRow.hide-weight {
+        display: none !important;
+    }
+
+}
+
