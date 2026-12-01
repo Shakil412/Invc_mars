@@ -181,3 +181,97 @@
 .settings > div { min-width: 0; }
 #fx:disabled, #pricingMode:disabled { background: #eee; color: #777; cursor: not-allowed; }
 .flat-price { width: 100%; }
+
+/* Direct PDF snapshot mirrors print rules */
+.pdf-export-page {background:white;font-size:11px}
+.pdf-export-page {margin:0;padding:0;box-shadow:none;max-width:none}
+.pdf-export-page .noprint, .pdf-export-page .internal {display:none!important}
+.pdf-export-page .printonly {display:inline}
+.pdf-export-page input, .pdf-export-page textarea {border:0;padding:3px;resize:none;background:transparent}
+.pdf-export-page header {padding-bottom:12px}
+.pdf-export-page h2 {margin-top:18px}
+.pdf-export-page table {min-width:0}
+.pdf-export-page th {background:#eee;color:#111}
+.pdf-export-page td {padding:8px 3px}
+.pdf-export-page tr {break-inside:avoid}
+.pdf-export-page .summary {break-inside:avoid}
+.pdf-export-page .scroll {overflow:visible}
+.pdf-export-page footer {margin-top:20px}
+.pdf-export-page .grid {grid-template-columns:repeat(3,1fr)}
+.pdf-export-page .terms {font-size:10px;line-height:1.4;margin-top:18px}
+.pdf-export-page .terms h2 {break-after:avoid}
+.pdf-export-page .terms li {margin-bottom:5px}
+.pdf-export-page .contact a {color:inherit}
+.pdf-export-page #discountRow.hide-discount-print {display:none!important}
+.pdf-export-page #codHighlight {background:transparent;border-color:#78142d;font-size:16px;padding:12px;print-color-adjust:exact}
+.pdf-export-page #notesSection.hide-notes-print {
+        display: none !important;
+    }
+.pdf-export-page #notes {
+        display: none !important;
+    }
+.pdf-export-page #notesPrint {
+        display: block;
+    }
+.pdf-export-page #date {
+        text-align: left !important;
+        padding: 3px;
+    }
+.pdf-export-page #date::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+.pdf-export-page .address-field {
+        grid-column: 2 / -1;
+        min-width: 0;
+        break-inside: avoid;
+    }
+.pdf-export-page #customerAddress {
+        display: none !important;
+    }
+.pdf-export-page #addressPrint {
+        display: block !important;
+        width: 100%;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        line-height: 1.5;
+        padding: 3px;
+        color: #20252b;
+    }
+.pdf-export-page #weightChargeRow.hide-weight {
+        display: none !important;
+    }
+.pdf-export-page #weightChargeRow.hide-weight {
+        display: none !important;
+    }
+.pdf-export-page #weightChargeRow.hide-weight, .pdf-export-page #manualWeightRow.hide-weight {
+        display: none !important;
+    }
+.pdf-export-page.manual-weight-mode .weight-unit-column {
+        display: none !important;
+    }
+.pdf-export-page .scroll > table { table-layout: fixed; width: 100%; }
+.pdf-export-page .scroll > table th, .pdf-export-page .scroll > table td { padding: 8px 5px; vertical-align: middle; }
+.pdf-export-page .scroll > table :is(th,td):nth-child(1) { width: 34%; text-align: left; }
+.pdf-export-page .scroll > table :is(th,td):nth-child(2) { width: 10%; text-align: center; }
+.pdf-export-page .scroll > table :is(th,td):nth-child(4) { width: 20%; text-align: center; }
+.pdf-export-page .scroll > table :is(th,td):nth-child(5), .pdf-export-page .scroll > table :is(th,td):nth-child(6) { width: 18%; text-align: right; white-space: nowrap; }
+.pdf-export-page .scroll > table td input { width: 100% !important; min-width: 0; padding: 0; text-align: inherit; }
+.pdf-export-page .scroll > table td input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.pdf-export-page .scroll > table td input::-webkit-inner-spin-button, .pdf-export-page .scroll > table td input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(1) { width: 48%; }
+.pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(2) { width: 12%; }
+.pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(5), .pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(6) { width: 20%; }
+.pdf-export { position: fixed; left: -10000px; top: 0; width: 718px; pointer-events: none; }
+main.pdf-export-page { width: 718px; max-width: none; margin: 0; padding: 0; border-radius: 0; background: white; color: #20252b; box-shadow: none; font-size: 11px; }
+.pdf-export-page .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.pdf-export-page header { flex-direction: row; align-items: center; }
+.pdf-export-page .pdf-field { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 3px; }
+.pdf-export-page td .pdf-field { padding: 0; width: 100% !important; text-align: inherit; }
+.pdf-export-page .line .pdf-field { text-align: right; }
+.pdf-export-page .summary { max-width: 390px; margin-left: auto; }
+.pdf-export-page .scroll { overflow: visible; }
+.pdf-export-page #brand { font-size: 22px; font-weight: bold; }
+.pdf-export-page #customerAddress, .pdf-export-page #notes { display: none !important; }
+#downloadPDF { background: #78142d; }
+#downloadPDF:disabled { opacity: .65; cursor: wait; }
