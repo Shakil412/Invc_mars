@@ -26,3 +26,11 @@ window.addEventListener('beforeprint', updateNotes);
 // Initialize notes
 
 updateNotes();
+
+// Show full customer address in PDF
+
+window.addEventListener('beforeprint', () => {
+    document.getElementById('addressPrint').textContent =
+        document.getElementById('customerAddress').value;
+});
+
