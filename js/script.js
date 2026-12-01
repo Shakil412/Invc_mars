@@ -64,7 +64,7 @@ function add() {
                 placeholder="0.00">
         </td>
 
-        <td>
+        <td class="weight-unit-column">
             <input aria-label="Weight per unit in grams"
                 class="grams"
                 type="number"
@@ -123,6 +123,8 @@ function calc() {
 
     const useManualWeight =
         manualWeightInput.value.trim() !== '';
+
+    document.body.classList.toggle('manual-weight-mode', useManualWeight);
 
 
     // =================================
