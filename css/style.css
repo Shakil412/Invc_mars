@@ -39,3 +39,76 @@
 
 .customer-tools {margin:16px 0;padding:12px;border:1px solid #ddd;border-radius:6px}
 #dbStatus,#lookupStatus {color:#78142d;font-size:12px;overflow-wrap:anywhere}
+
+
+
+/* =================================
+   ORDER DATE & DELIVERY ADDRESS FIX
+   ================================= */
+
+#date {
+    text-align: left !important;
+}
+
+#date::-webkit-datetime-edit {
+    text-align: left !important;
+    padding: 0;
+}
+
+#date::-webkit-date-and-time-value {
+    text-align: left !important;
+}
+
+.address-field {
+    grid-column: 2 / -1;
+    min-width: 0;
+}
+
+#customerAddress {
+    width: 100%;
+    min-height: 60px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+#addressPrint {
+    display: none;
+}
+
+/* PDF Print Layout */
+
+@media print {
+
+    #date {
+        text-align: left !important;
+        padding: 3px;
+    }
+
+    #date::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+
+    .address-field {
+        grid-column: 2 / -1;
+        min-width: 0;
+        break-inside: avoid;
+    }
+
+    #customerAddress {
+        display: none !important;
+    }
+
+    #addressPrint {
+        display: block !important;
+        width: 100%;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        line-height: 1.5;
+        padding: 3px;
+        color: #20252b;
+    }
+}
+
+
+
