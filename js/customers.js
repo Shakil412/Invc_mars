@@ -1,7 +1,7 @@
 
 const CUSTOMER_API = 'https://mars-customer-address.mars-express-bd.workers.dev';
 
-let dbKey = sessionStorage.getItem('mars-db-key') || '';
+let dbKey = localStorage.getItem('mars-db-key') || '';
 let dbURL = CUSTOMER_API || sessionStorage.getItem('mars-db-url') || '';
 
 let lookupTimer;
