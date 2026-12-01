@@ -34,3 +34,24 @@ window.addEventListener('beforeprint', () => {
         document.getElementById('customerAddress').value;
 });
 
+
+// Automatic PDF filename using Invoice Number
+
+let originalPageTitle = document.title;
+
+window.addEventListener('beforeprint', () => {
+    const invoiceNumber =
+        document.getElementById('inv').value.trim();
+
+    originalPageTitle = document.title;
+
+    if (invoiceNumber) {
+        document.title = invoiceNumber;
+    }
+});
+
+window.addEventListener('afterprint', () => {
+    document.title = originalPageTitle;
+});
+
+
