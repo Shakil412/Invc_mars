@@ -318,7 +318,7 @@ function calc() {
 // PRINT / SAVE PDF
 // =================================
 
-async function printInvoice() {
+async function printInvoice(download = false) {
 
     calc();
 
@@ -418,6 +418,7 @@ async function printInvoice() {
     // Save customer details to database
 
     if (await saveCustomerBeforePrint()) {
+        if (download) { await downloadInvoicePDF(); return; }
 
         const previousTitle = document.title;
 
@@ -518,3 +519,54 @@ window.addEventListener('beforeprint', () => {
         $('customerAddress').value;
 
 });
+
+// Direct PDF export: use a separate print-style snapshot, never the live editor.
+async function downloadInvoicePDF() {
+    const button = $('downloadPDF');
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Preparing PDF...';
+    let host;
+    try {
+        if (typeof window.html2pdf !== 'function') throw new Error('PDF library unavailable. Check your internet connection and retry.');
+        calc();
+        updateNotes();
+        $('addressPrint').textContent = $('customerAddress').value;
+        const source = document.querySelector('main');
+        const copy = source.cloneNode(true);
+        const originals = source.querySelectorAll('input, textarea, select');
+        copy.querySelectorAll('input, textarea, select').forEach((field, i) => {
+            const original = originals[i];
+            if (field.closest('.internal, .noprint, [hidden]') || field.id === 'customerAddress' || field.id === 'notes') return;
+            const text = document.createElement('span');
+            text.className = 'pdf-field';
+            if (field.id) text.id = field.id;
+            text.style.cssText = field.style.cssText;
+            text.textContent = original.value;
+            field.replaceWith(text);
+        });
+        host = document.createElement('div');
+        host.className = 'pdf-export' + (document.body.classList.contains('manual-weight-mode') ? ' manual-weight-mode' : '');
+        copy.classList.add('pdf-export-page');
+        if (document.body.classList.contains('manual-weight-mode')) copy.classList.add('manual-weight-mode');
+        host.appendChild(copy);
+        document.body.appendChild(host);
+        await Promise.all(Array.from(copy.images, img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+        if (document.fonts) await document.fonts.ready;
+        const filename = ($('inv').value.trim() || 'MARS-Invoice').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
+        await window.html2pdf().set({
+            margin: 10,
+            filename,
+            image: {type: 'jpeg', quality: 0.98},
+            html2canvas: {scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 794},
+            jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'},
+            pagebreak: {mode: ['css', 'legacy'], avoid: ['tr', '.line', '.terms li', '#codHighlight', 'header']}
+        }).from(copy).save();
+    } catch (error) {
+        alert('PDF download failed: ' + error.message + ' You can still use Print / Save as PDF.');
+    } finally {
+        if (host) host.remove();
+        button.disabled = false;
+        button.textContent = 'Download PDF';
+    }
+}
