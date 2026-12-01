@@ -14,7 +14,13 @@
 </div><div class="internal"><h2>Pricing settings</h2><div class="settings"><div><label for="fx">Exchange rate (BDT per RM)</label><input id="fx" type="number" min="0.01" step="0.01" value="32.60" required></div><div><label for="weightRate">Weight charge (BDT per KG)</label><input id="weightRate" type="number" min="0" step="0.01" value="1000" required></div><div><label for="pricingMode">Pricing Mode</label><select id="pricingMode"><option value="retail">Retail Price</option><option value="wholesale">Wholesale Price</option></select></div><div id="wholesaleSettings" hidden><label for="wholesalePercent">Wholesale Percentage (%)</label><input id="wholesalePercent" type="number" min="0" step="0.01" value="8"></div></div><p class="hint">Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.</p></div><h2>Order details</h2><div class="scroll"><table><thead><tr><th>Product / Model</th><th>Qty</th><th class="internal">RM / unit</th><th>Weight / unit (g)</th><th>BDT / unit</th><th>Amount (BDT)</th><th class="noprint"></th></tr></thead><tbody id="items"></tbody></table></div><div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button></div><p class="hint internal">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2>Payment details</h2><div class="noprint payment-type"><label for="paymentType">Payment Type</label><select id="paymentType"><option value="advance">Advance Payment</option><option value="cod">Cash on Delivery (COD)</option></select></div><div class="grid" id="advanceDetails"><div><label>Advance payment date</label><input type="date"></div><div><label>Payment method</label><input placeholder="Bank / bKash / Cash"></div><div><label>Transaction reference</label><input placeholder="Transaction ID"></div></div><div id="codHighlight" hidden>CASH ON DELIVERY (COD)<small>Full payment upon delivery</small></div><div class="summary"><div class="line"><span>Product subtotal</span><strong id="subtotal">0</strong></div>
     
     
-    <div class="line" id="weightChargeRow"> <span>Estimated weight charge</span><strong id="shipping">0</strong></div><div class="line"><span>Delivery charge (BDT)</span><input id="delivery" class="noprint" aria-label="Delivery charge in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="deliveryPrint">0 Tk</strong></div>
+<div class="line" id="weightChargeRow">
+    <span>Estimated weight charge</span>
+    <strong id="shipping">0</strong>
+</div>
+    
+    
+    <div class="line"><span>Delivery charge (BDT)</span><input id="delivery" class="noprint" aria-label="Delivery charge in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="deliveryPrint">0 Tk</strong></div>
     
 <div class="line">
     <span>Rounding Adjustment</span>
