@@ -62,6 +62,7 @@ function add() {
                 min="0"
                 step="0.01"
                 placeholder="0.00">
+            <input aria-label="Unit Price BDT" class="flat-price" type="number" min="0" step="0.01" placeholder="0.00" hidden disabled> 
         </td>
 
         <td class="weight-unit-column">
@@ -103,8 +104,13 @@ function calc() {
     const isBank = paymentType === 'bank';
     const isDirectPayment = isCOD || isBank;
 
-    $('wholesaleSettings').hidden =
-        $('pricingMode').value !== 'wholesale';
+    const isFlat = $('pricingMethod').value === 'flat';
+    $('fx').disabled = isFlat;
+    $('pricingMode').disabled = isFlat;
+    $('wholesaleSettings').hidden = isFlat || $('pricingMode').value !== 'wholesale';
+    $('entryPriceHeading').textContent = isFlat ? 'Unit Price BDT' : 'RM / unit';
+    $('pricingHint').textContent = isFlat ? 'Flat Price: enter the final BDT unit price. No exchange rate or markup applies.' : 'Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.';
+    $('orderPricingHint').textContent = isFlat ? 'Enter the BDT unit price directly and the estimated weight per unit.' : 'Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.';
 
     for (const id of [
         'advanceDetails',
@@ -144,7 +150,11 @@ function calc() {
             num(tr.querySelector('.qty'))
         );
 
-        let v = price(rm);
+        const rmInput = tr.querySelector('.rm');
+        const flatInput = tr.querySelector('.flat-price');
+        rmInput.hidden = rmInput.disabled = isFlat;
+        flatInput.hidden = flatInput.disabled = !isFlat;
+        let v = isFlat ? num(flatInput) : price(rm);
 
         const gramsInput = tr.querySelector('.grams');
 
@@ -316,13 +326,21 @@ async function printInvoice() {
     // Validate exchange rate
 
     if (
-        !$('fx').checkValidity() ||
-        num($('fx')) <= 0
+        $('pricingMethod').value !== 'flat' &&
+        (!$('fx').checkValidity() || num($('fx')) <= 0)
     ) {
         alert('Enter a valid positive exchange rate.');
         return;
     }
 
+
+    if ($('pricingMethod').value === 'flat' && Array.from($('items').rows).some(tr => {
+        const field = tr.querySelector('.flat-price');
+        return field.value.trim() === '' || !field.checkValidity();
+    })) {
+        alert('Enter a valid BDT unit price for every product.');
+        return;
+    }
 
     // Validate manual weight charge
 
@@ -367,6 +385,7 @@ async function printInvoice() {
     // Validate wholesale percentage
 
     if (
+        $('pricingMethod').value !== 'flat' &&
         $('pricingMode').value === 'wholesale' &&
         (
             !$('wholesalePercent').checkValidity() ||
