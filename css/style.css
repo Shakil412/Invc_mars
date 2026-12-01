@@ -262,7 +262,7 @@
 .pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(1) { width: 48%; }
 .pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(2) { width: 12%; }
 .pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(5), .pdf-export-page.manual-weight-mode .scroll > table :is(th,td):nth-child(6) { width: 20%; }
-.pdf-export { position: fixed; left: -10000px; top: 0; width: 718px; pointer-events: none; }
+.pdf-export { position: absolute; left: 0; top: 0; width: 718px; background: white; z-index: 2147483000; pointer-events: none; }
 main.pdf-export-page { width: 718px; max-width: none; margin: 0; padding: 0; border-radius: 0; background: white; color: #20252b; box-shadow: none; font-size: 11px; }
 .pdf-export-page .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .pdf-export-page header { flex-direction: row; align-items: center; }
