@@ -528,7 +528,7 @@ async function downloadInvoicePDF() {
     button.textContent = 'Preparing PDF...';
     let host;
     try {
-        if (typeof window.html2pdf !== 'function') throw new Error('PDF library unavailable. Check your internet connection and retry.');
+        if (typeof window.html2canvas !== 'function' || !window.jspdf?.jsPDF) throw new Error('PDF library unavailable. Check your internet connection and retry.');
         calc();
         updateNotes();
         $('addressPrint').textContent = $('customerAddress').value;
@@ -554,14 +554,53 @@ async function downloadInvoicePDF() {
         await Promise.all(Array.from(copy.querySelectorAll('img'), img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
         if (document.fonts) await document.fonts.ready;
         const filename = ($('inv').value.trim() || 'MARS-Invoice').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
-        await window.html2pdf().set({
-            margin: 10,
-            filename,
-            image: {type: 'jpeg', quality: 0.98},
-            html2canvas: {scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 794},
-            jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'},
-            pagebreak: {mode: ['css', 'legacy'], avoid: ['tr', '.line', '.terms li', '#codHighlight', 'header']}
-        }).from(copy).save();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        // Capture the actual mounted invoice, without html2pdf's second clone.
+        const canvas = await window.html2canvas(copy, {
+            scale: 1.5, backgroundColor: '#ffffff', useCORS: true,
+            scrollX: 0, scrollY: 0, windowWidth: 794,
+            windowHeight: Math.max(1123, copy.scrollHeight + 40),
+            width: copy.offsetWidth, height: copy.scrollHeight
+        });
+        if (!canvas || !canvas.width || !canvas.height) throw new Error('Invoice rendering returned an empty canvas.');
+        const ctx = canvas.getContext('2d');
+        const sample = document.createElement('canvas');
+        sample.width = 100; sample.height = 150;
+        const sc = sample.getContext('2d');
+        sc.drawImage(canvas, 0, 0, 100, 150);
+        const pixels = sc.getImageData(0, 0, 100, 150).data;
+        let ink = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i+3] > 0 && Math.min(pixels[i], pixels[i+1], pixels[i+2]) < 225) ink++;
+        }
+        if (ink < 10) throw new Error('Invoice rendered blank. Please use Print / Save as PDF.');
+        // Explicitly add non-empty canvas slices to A4 pages.
+        const pdf = new window.jspdf.jsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
+        const pageWidth = 190, pageHeight = 277;
+        const maxSlice = Math.floor(canvas.width * pageHeight / pageWidth);
+        const ratio = canvas.width / copy.offsetWidth;
+        const top = copy.getBoundingClientRect().top;
+        const breaks = Array.from(copy.querySelectorAll('header, h2, tr, .line, .terms li, footer'))
+            .filter(el => el.getBoundingClientRect().height > 0)
+            .map(el => Math.floor((el.getBoundingClientRect().top - top) * ratio))
+            .sort((a,b) => a-b);
+        let y = 0;
+        while (y < canvas.height) {
+            let end = Math.min(y + maxSlice, canvas.height);
+            if (end < canvas.height) {
+                const safe = breaks.filter(b => b > y + maxSlice * .65 && b <= end).pop();
+                if (safe) end = safe;
+            }
+            const slice = document.createElement('canvas');
+            slice.width = canvas.width;
+            slice.height = end - y;
+            slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+            if (y) pdf.addPage();
+            pdf.addImage(slice.toDataURL('image/jpeg', .98), 'JPEG', 10, 10, pageWidth, slice.height * pageWidth / canvas.width);
+            y = end;
+            slice.width = slice.height = 1;
+        }
+        pdf.save(filename);
     } catch (error) {
         alert('PDF download failed: ' + error.message + ' You can still use Print / Save as PDF.');
     } finally {
