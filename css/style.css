@@ -275,3 +275,42 @@ main.pdf-export-page { width: 718px; max-width: none; margin: 0; padding: 0; bor
 .pdf-export-page #customerAddress, .pdf-export-page #notes { display: none !important; }
 #downloadPDF { background: #78142d; }
 #downloadPDF:disabled { opacity: .65; cursor: wait; }
+
+
+/* =================================
+   MALAYSIAN FLAG PDF WATERMARK
+================================= */
+
+/* Normal Print / Save as PDF */
+
+@media print {
+
+    main {
+        background-image: url("../assets/watermark.webp") !important;
+        background-size: 100% auto !important;
+        background-position: center top !important;
+        background-repeat: no-repeat !important;
+        background-color: #ffffff !important;
+
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+}
+
+/* Direct Download PDF */
+
+main.pdf-export-page {
+
+    background-image: url("../assets/watermark.webp") !important;
+    background-size: 100% auto !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    background-color: #ffffff !important;
+
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+
+}
+
+
