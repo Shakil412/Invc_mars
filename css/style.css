@@ -110,5 +110,9 @@
     }
 }
 
-
+@media print {
+    #weightChargeRow.hide-weight {
+        display: none !important;
+    }
+}
 
