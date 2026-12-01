@@ -176,3 +176,8 @@
     body.manual-weight-mode .scroll > table :is(th,td):nth-child(5),
     body.manual-weight-mode .scroll > table :is(th,td):nth-child(6) { width: 20%; }
 }
+
+/* Flat pricing: keep the existing table columns and PDF alignment. */
+.settings > div { min-width: 0; }
+#fx:disabled, #pricingMode:disabled { background: #eee; color: #777; cursor: not-allowed; }
+.flat-price { width: 100%; }
