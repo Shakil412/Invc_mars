@@ -1,8 +1,9 @@
 
 const CUSTOMER_API = 'https://mars-customer-address.mars-express-bd.workers.dev';
 
+// Persistent Database Connection
 let dbKey = localStorage.getItem('mars-db-key') || '';
-let dbURL = CUSTOMER_API || sessionStorage.getItem('mars-db-url') || '';
+let dbURL = CUSTOMER_API || localStorage.getItem('mars-db-url') || '';
 
 let lookupTimer;
 let lookupVersion = 0;
@@ -13,6 +14,7 @@ const phoneField = $('customerPhone');
 const addressField = $('customerAddress');
 const nameField = $('customerName');
 
+// Normalize Bangladesh Phone Number
 function normalizePhone(raw) {
   let p = raw.replace(/[^0-9]/g, '');
 
@@ -25,10 +27,12 @@ function normalizePhone(raw) {
   return /^01[3-9]\d{8}$/.test(p) ? p : '';
 }
 
+// Database Status
 function dbStatus(message) {
   $('dbStatus').textContent = message;
 }
 
+// Database API Request
 async function customerRequest(path, body) {
   if (!dbURL || !dbKey) {
     throw new Error('Connect the database first.');
@@ -95,15 +99,19 @@ $('connectDB').onclick = async () => {
   try {
     await customerRequest('/auth');
 
-    sessionStorage.setItem('mars-db-key', dbKey);
-    sessionStorage.setItem('mars-db-url', dbURL);
+    // Save connection permanently in browser
+    localStorage.setItem('mars-db-key', dbKey);
+    localStorage.setItem('mars-db-url', dbURL);
 
     dbStatus('Customer database connected.');
+
     scheduleLookup();
 
   } catch (e) {
     dbKey = '';
-    sessionStorage.removeItem('mars-db-key');
+
+    localStorage.removeItem('mars-db-key');
+
     dbStatus(e.message);
   }
 };
@@ -112,17 +120,21 @@ $('connectDB').onclick = async () => {
 $('disconnectDB').onclick = () => {
   dbKey = '';
 
-  sessionStorage.removeItem('mars-db-key');
+  // Remove saved connection
+  localStorage.removeItem('mars-db-key');
+  localStorage.removeItem('mars-db-url');
 
   ++lookupVersion;
   clearTimeout(lookupTimer);
 
   dbStatus('Database disconnected.');
+
   $('lookupStatus').textContent = '';
 };
 
-// Track manual edits
+// Track Manual Customer Details Edits
 addressField.addEventListener('input', () => ++addressVersion);
+
 nameField.addEventListener('input', () => ++nameVersion);
 
 let previousPhone = normalizePhone(phoneField.value);
@@ -140,6 +152,7 @@ phoneField.addEventListener('input', () => {
   }
 
   previousPhone = p;
+
   scheduleLookup();
 });
 
@@ -158,7 +171,9 @@ function scheduleLookup() {
 
   lookupTimer = setTimeout(async () => {
     try {
-      const data = await customerRequest('/lookup', { phone });
+      const data = await customerRequest('/lookup', {
+        phone
+      });
 
       if (
         version !== lookupVersion ||
@@ -189,7 +204,8 @@ function scheduleLookup() {
           'Returning customer found.';
 
       } else {
-        $('lookupStatus').textContent = 'New customer.';
+        $('lookupStatus').textContent =
+          'New customer.';
       }
 
     } catch (e) {
@@ -232,12 +248,27 @@ async function saveCustomerBeforePrint() {
   }
 }
 
-// Restore Database Connection
+// Automatically Restore Database Connection
 if (dbKey && dbURL) {
+
+  dbStatus('Connecting to customer database...');
+
   customerRequest('/auth')
     .then(() => {
+
       dbStatus('Customer database connected.');
+
       scheduleLookup();
+
     })
-    .catch(e => dbStatus(e.message));
+    .catch(e => {
+
+      dbStatus(e.message);
+
+    });
+
+} else {
+
+  dbStatus('Database not connected.');
+
 }
