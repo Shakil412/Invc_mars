@@ -98,58 +98,30 @@ function add() {
 
 function calc() {
 
-    // Payment Type Selection
-
     const paymentType = $('paymentType').value;
-
     const isCOD = paymentType === 'cod';
-
     const isBank = paymentType === 'bank';
-
     const isDirectPayment = isCOD || isBank;
-
-
-    // Wholesale Settings
 
     $('wholesaleSettings').hidden =
         $('pricingMode').value !== 'wholesale';
-
-
-    // Hide Advance Payment Details
-    // for COD and Bank Transfer
 
     for (const id of [
         'advanceDetails',
         'advanceRow',
         'paymentStatusRow'
     ]) {
-
         $(id).hidden = isDirectPayment;
-
     }
 
-
-    // =================================
-    // PAYMENT TYPE HIGHLIGHT
-    // =================================
-
     $('codHighlight').hidden = !isDirectPayment;
-
-    $('paymentHeading').textContent = isBank
-        ? 'BANK TRANSFER'
-        : 'CASH ON DELIVERY (COD)';
-
-    $('paymentDescription').textContent = isBank
-        ? 'Payment via bank transfer'
-        : 'Full payment upon delivery';
+    $('paymentHeading').textContent = isBank ? 'BANK TRANSFER' : 'CASH ON DELIVERY (COD)';
+    $('paymentDescription').textContent = isBank ? 'Payment via bank transfer' : 'Full payment upon delivery';
 
 
-    // =================================
-    // PRODUCT SUBTOTAL & WEIGHT
-    // =================================
+    // Product subtotal and weight
 
     let subtotal = 0;
-
     let shipping = 0;
 
     const manualWeightInput = $('manualWeightCharge');
@@ -157,14 +129,7 @@ function calc() {
     const useManualWeight =
         manualWeightInput.value.trim() !== '';
 
-
-    // Hide Weight/Unit Column in PDF
-    // when Manual Weight Charge is active
-
-    document.body.classList.toggle(
-        'manual-weight-mode',
-        useManualWeight
-    );
+    document.body.classList.toggle('manual-weight-mode', useManualWeight);
 
 
     // =================================
@@ -190,7 +155,8 @@ function calc() {
         subtotal += v * q;
 
 
-        // Automatic Weight Calculation
+        // Automatic weight calculation
+        // Only active when manual charge is empty
 
         if (!useManualWeight) {
 
@@ -201,12 +167,7 @@ function calc() {
 
         }
 
-
-        // Disable individual weight inputs
-        // when Manual Weight Charge is active
-
         gramsInput.disabled = useManualWeight;
-
     }
 
 
@@ -229,19 +190,20 @@ function calc() {
     }
 
 
-    // Update Automatic Weight Charge
+    // Update automatic weight charge
 
     $('shipping').textContent =
         fmt(useManualWeight ? 0 : shipping);
 
 
-    // Update Manual Weight Charge
+    // Update manual weight charge
 
     $('manualWeightPrint').textContent =
         fmt(useManualWeight ? shipping : 0);
 
 
-    // Hide Automatic Weight Charge in PDF
+    // Hide automatic weight charge in PDF
+    // when manual charge is active or weight is zero
 
     $('weightChargeRow').classList.toggle(
         'hide-weight',
@@ -249,8 +211,8 @@ function calc() {
     );
 
 
-    // Hide Manual Weight Charge in PDF
-    // when unused or zero
+    // Hide manual weight charge in PDF
+    // when manual charge is empty or zero
 
     $('manualWeightRow').classList.toggle(
         'hide-weight',
@@ -279,9 +241,6 @@ function calc() {
         gross,
         Math.round(num($('discount')))
     );
-
-
-    // Hide Discount when Zero
 
     $('discountRow').classList.toggle(
         'hide-discount-print',
@@ -313,32 +272,17 @@ function calc() {
     // ADVANCE PAYMENT & DUE AMOUNT
     // =================================
 
-    // COD and Bank Transfer have no advance deduction
-
-    let a = isDirectPayment
-        ? 0
-        : num($('advance'));
-
-
-    // Product Subtotal
+    let a = isDirectPayment ? 0 : num($('advance'));
 
     $('subtotal').textContent = fmt(subtotal);
 
-
-    // Final Total Amount
-
     $('total').textContent = fmt(total);
-
-
-    // Final Due Amount
 
     $('due').textContent =
         fmt(Math.max(0, total - a));
 
 
-    // =================================
-    // CREDIT AMOUNT
-    // =================================
+    // Credit amount
 
     $('creditrow').hidden = !(a > total);
 
@@ -349,9 +293,7 @@ function calc() {
         fmt(Math.max(0, a - total));
 
 
-    // =================================
-    // PAYMENT STATUS
-    // =================================
+    // Payment status
 
     $('status').textContent =
         gross === 0 ? 'NO ORDER' :
@@ -371,21 +313,18 @@ async function printInvoice() {
     calc();
 
 
-    // Validate Exchange Rate
+    // Validate exchange rate
 
     if (
         !$('fx').checkValidity() ||
         num($('fx')) <= 0
     ) {
-
         alert('Enter a valid positive exchange rate.');
-
         return;
-
     }
 
 
-    // Validate Manual Weight Charge
+    // Validate manual weight charge
 
     if (!$('manualWeightCharge').checkValidity()) {
 
@@ -394,12 +333,11 @@ async function printInvoice() {
         );
 
         return;
-
     }
 
 
-    // Validate Automatic Weight Rate
-    // only when Manual Weight is not active
+    // Validate automatic weight rate
+    // Only when manual charge is not active
 
     if (
         $('manualWeightCharge').value.trim() === '' &&
@@ -411,11 +349,10 @@ async function printInvoice() {
         );
 
         return;
-
     }
 
 
-    // Validate Delivery Charge
+    // Validate delivery charge
 
     if (!$('delivery').checkValidity()) {
 
@@ -424,11 +361,10 @@ async function printInvoice() {
         );
 
         return;
-
     }
 
 
-    // Validate Wholesale Percentage
+    // Validate wholesale percentage
 
     if (
         $('pricingMode').value === 'wholesale' &&
@@ -441,11 +377,10 @@ async function printInvoice() {
         alert('Enter a valid wholesale percentage.');
 
         return;
-
     }
 
 
-    // Validate Discount & Advance Payment
+    // Validate discount and advance payment
 
     if (
         !$('discount').checkValidity() ||
@@ -458,13 +393,10 @@ async function printInvoice() {
         alert('Enter a valid discount or advance amount.');
 
         return;
-
     }
 
 
-    // =================================
-    // SAVE CUSTOMER TO DATABASE
-    // =================================
+    // Save customer details to database
 
     if (await saveCustomerBeforePrint()) {
 
@@ -472,26 +404,14 @@ async function printInvoice() {
 
         const invoiceNumber = $('inv').value.trim();
 
-
-        // Set PDF Filename as Invoice Number
-
         if (invoiceNumber) {
-
             document.title = invoiceNumber;
-
         }
 
-
-        // Print Invoice
-
         try {
-
             window.print();
-
         } finally {
-
             document.title = previousTitle;
-
         }
 
     }
@@ -527,8 +447,6 @@ $('date').value = [
 ].join('-');
 
 
-// Generate Invoice Number
-
 $('inv').value =
     'MARS-' +
     $('date').value.replaceAll('-', '') +
@@ -536,7 +454,7 @@ $('inv').value =
     String(Date.now()).slice(-5);
 
 
-// Add Initial Product Row
+// Add initial product row
 
 add();
 
@@ -558,24 +476,15 @@ function updateNotes() {
 
 }
 
-
-// Update Notes on Input
-
 $('notes').addEventListener(
     'input',
     updateNotes
 );
 
-
-// Update Notes Before Printing
-
 window.addEventListener(
     'beforeprint',
     updateNotes
 );
-
-
-// Initialize Notes
 
 updateNotes();
 
