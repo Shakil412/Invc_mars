@@ -116,3 +116,11 @@
     }
 }
 
+/* Hide zero weight charge in PDF */
+
+@media print {
+    #weightChargeRow.hide-weight {
+        display: none !important;
+    }
+}
+
