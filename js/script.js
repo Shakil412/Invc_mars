@@ -74,4 +74,7 @@ window.addEventListener('afterprint', () => {
     document.title = originalPageTitle;
 });
 
-
+$('weightChargeRow').classList.toggle(
+    'hide-weight',
+    weightCharge <= 0
+);
