@@ -596,7 +596,7 @@ async function downloadInvoicePDF() {
             slice.height = end - y;
             slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
             if (y) pdf.addPage();
-            pdf.addImage(slice.toDataURL('image/jpeg', .98), 'JPEG', 10, 10, pageWidth, slice.height * pageWidth / canvas.width);
+            pdf.addImage(slice.toDataURL('image/png', .98), 'JPEG', 10, 10, pageWidth, slice.height * pageWidth / canvas.width);
             y = end;
             slice.width = slice.height = 1;
         }
