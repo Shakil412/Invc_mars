@@ -2,7 +2,7 @@ name = "mars-customer-address"
 main = "worker.mjs"
 compatibility_date = "2025-01-01"
 [vars]
-ALLOWED_ORIGIN = "https://shakil412.github.io"
+ALLOWED_ORIGIN = "https://invoicemars.netlify.app"
 [[d1_databases]]
 binding = "DB"
 database_name = "mars-customers"
