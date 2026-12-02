@@ -234,9 +234,28 @@ function calc() {
     // DELIVERY CHARGE
     // =================================
 
-    let delivery = num($('delivery'));
 
-    $('deliveryPrint').textContent = fmt(delivery);
+// =================================
+// AUTOMATIC FREE DELIVERY
+// =================================
+
+const isFreeDelivery = subtotal >= 10000;
+
+let delivery = isFreeDelivery
+    ? 0
+    : num($('delivery'));
+
+// Disable manual delivery input
+// when free delivery is applicable
+
+$('delivery').disabled = isFreeDelivery;
+
+// Show delivery amount or Free Delivery
+
+$('deliveryPrint').textContent = isFreeDelivery
+    ? 'Free Delivery'
+    : fmt(delivery);
+
 
 
     // =================================
