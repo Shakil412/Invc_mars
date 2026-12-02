@@ -235,26 +235,31 @@ function calc() {
     // =================================
 
 
+
 // =================================
-// AUTOMATIC FREE DELIVERY
+// OPTIONAL AUTOMATIC FREE DELIVERY
 // =================================
 
-const isFreeDelivery = subtotal >= 10000;
+const autoFreeDelivery =
+    $('autoFreeDelivery').checked;
+
+const isFreeDelivery =
+    autoFreeDelivery && subtotal >= 10000;
 
 let delivery = isFreeDelivery
     ? 0
     : num($('delivery'));
 
-// Disable manual delivery input
-// when free delivery is applicable
+// Enable or disable manual delivery input
 
 $('delivery').disabled = isFreeDelivery;
 
-// Show delivery amount or Free Delivery
+// Update PDF delivery charge
 
 $('deliveryPrint').textContent = isFreeDelivery
     ? 'Free Delivery'
     : fmt(delivery);
+
 
 
 
