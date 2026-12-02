@@ -734,7 +734,7 @@ function selectPayment(method, image) {
     $('paymentSelected').setAttribute(
         'aria-expanded', 'false'
     );
-
+calc();
 }
 
 // Close dropdown when clicking outside
