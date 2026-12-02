@@ -608,8 +608,8 @@ async function downloadInvoicePDF() {
         $('addressPrint').textContent = $('customerAddress').value;
         const source = document.querySelector('main');
         const copy = source.cloneNode(true);
-        const originals = source.querySelectorAll('input, textarea, select');
-        copy.querySelectorAll('input, textarea, select').forEach((field, i) => {
+        const originals = source.querySelectorAll('input:not([type="hidden"]), textarea, select');
+        copy.querySelectorAll('input:not([type="hidden"]), textarea, select').forEach((field, i) => {
             const original = originals[i];
             if (field.closest('.internal, .noprint, [hidden]') || field.id === 'customerAddress' || field.id === 'notes') return;
             const text = document.createElement('span');
