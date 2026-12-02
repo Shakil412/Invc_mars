@@ -40,7 +40,23 @@
 </div>
     
     
-    <div class="line"><span>Delivery charge (BDT)</span><input id="delivery" class="noprint" aria-label="Delivery charge in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="deliveryPrint">0 Tk</strong></div>
+    <div class="line">
+        
+        
+<span>
+    Delivery charge (BDT)
+
+    <label class="delivery-switch noprint">
+        <input type="checkbox"
+               id="autoFreeDelivery"
+               checked>
+        <span class="delivery-slider"></span>
+        <small>Auto Free Delivery</small>
+    </label>
+</span>
+
+        
+        <input id="delivery" class="noprint" aria-label="Delivery charge in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="deliveryPrint">0 Tk</strong></div>
     
 <div class="line">
     <span>Rounding Adjustment</span>
