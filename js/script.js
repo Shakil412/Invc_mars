@@ -311,6 +311,11 @@ function calc() {
         a > 0 ? 'PARTIALLY PAID' :
         'UNPAID';
 
+    document.body.classList.toggle(
+    'flat-price-mode',
+    $('pricingMethod').value === 'flat'
+);
+
 }
 
 
