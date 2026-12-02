@@ -550,3 +550,16 @@ body.flat-price-mode .pdf-export-page .weight-unit-column {
     color: #20252b;
 }
 
+
+/* Prevent duplicate payment method in PDF */
+
+@media print {
+    #paymentMethod {
+        display: none !important;
+    }
+}
+
+.pdf-export-page #paymentMethod,
+.pdf-export-page .payment-dropdown {
+    display: none !important;
+}
