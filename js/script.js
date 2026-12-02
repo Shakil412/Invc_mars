@@ -306,7 +306,52 @@ $('deliveryPrint').textContent = isFreeDelivery
     // ADVANCE PAYMENT & DUE AMOUNT
     // =================================
 
-    let a = isDirectPayment ? 0 : num($('advance'));
+    
+// =================================
+// AUTOMATIC BKASH CHARGE CALCULATION
+// =================================
+
+const paymentMethod = $('paymentMethod').value;
+
+const advanceReceived = isDirectPayment
+    ? 0
+    : num($('advance'));
+
+// Check whether bKash is selected
+
+const isBkash =
+    !isDirectPayment &&
+    paymentMethod === 'bKash' &&
+    advanceReceived > 0;
+
+// bKash charge: 15 Tk per 1000 Tk
+
+const bkashCharge = isBkash
+    ? Math.round(advanceReceived * 0.015)
+    : 0;
+
+// Net advance after deducting charge
+
+let a = Math.max(
+    0,
+    advanceReceived - bkashCharge
+);
+
+// Update bKash charge
+
+$('bkashChargePrint').textContent =
+    '- ' + fmt(bkashCharge);
+
+// Update net advance
+
+$('netAdvancePrint').textContent = fmt(a);
+
+// Show rows only for bKash payment
+
+$('bkashChargeRow').hidden = !isBkash;
+
+$('netAdvanceRow').hidden = !isBkash;
+
 
     $('subtotal').textContent = fmt(subtotal);
 
