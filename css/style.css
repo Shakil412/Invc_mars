@@ -406,3 +406,116 @@ body.flat-price-mode .pdf-export-page .weight-unit-column {
     display: none !important;
 }
 
+
+/* =================================
+   PAYMENT METHOD DROPDOWN
+================================= */
+
+.payment-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.payment-selected {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    background: #ffffff;
+    color: #20252b;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: normal;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.payment-selected img,
+.payment-options img {
+    width: 34px;
+    height: 26px;
+    object-fit: contain;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.payment-arrow {
+    margin-left: auto;
+    font-size: 18px;
+}
+
+.payment-options {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 7px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+    overflow: hidden;
+}
+
+.payment-options button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    background: #ffffff;
+    color: #20252b;
+    border: 0;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: normal;
+    text-align: left;
+    cursor: pointer;
+}
+
+.payment-options button:hover,
+.payment-options button:focus-visible {
+    background: #fff2e9;
+}
+
+.payment-dropdown [hidden],
+.payment-method-print [hidden] {
+    display: none !important;
+}
+
+/* PDF Payment Method */
+
+.payment-method-print img {
+    width: 28px;
+    height: 22px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+@media print {
+
+    .payment-dropdown {
+        display: none !important;
+    }
+
+    .payment-method-print {
+        display: block !important;
+        font-size: 13px;
+    }
+
+}
+
+.pdf-export-page .payment-dropdown {
+    display: none !important;
+}
+
+.pdf-export-page .payment-method-print {
+    display: block !important;
+    font-size: 13px;
+}
+
