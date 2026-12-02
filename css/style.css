@@ -519,3 +519,34 @@ body.flat-price-mode .pdf-export-page .weight-unit-column {
     font-size: 13px;
 }
 
+
+/* =================================
+   BKASH CHARGE STYLING
+================================= */
+
+#bkashChargePrint {
+    color: #d41465;
+    font-weight: 600;
+}
+
+#netAdvancePrint {
+    font-weight: 600;
+}
+
+#bkashChargeRow[hidden],
+#netAdvanceRow[hidden] {
+    display: none !important;
+}
+
+@media print {
+
+    #bkashChargePrint {
+        color: #20252b;
+    }
+
+}
+
+.pdf-export-page #bkashChargePrint {
+    color: #20252b;
+}
+
