@@ -136,7 +136,32 @@
     <strong id="roundingPrint">0 Tk</strong>
 </div>
     
-    <div class="line hide-discount-print" id="discountRow"><span>Discount (BDT)</span><input id="discount" class="noprint" aria-label="Discount amount in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="discountPrint"></strong></div><div class="line"><span>Total amount</span><strong id="total">0</strong></div><div class="line" id="advanceRow"><span>Advance received (BDT)</span><input id="advance" type="number" min="0" step="1" value="0"></div><div class="line due"><span>Due amount</span><span id="due">0</span></div><div class="line" id="creditrow" hidden style="display:none"><span>Overpayment</span><span id="credit"></span></div><div class="line" id="paymentStatusRow"><span>Payment status</span><span class="status" id="status">UNPAID</span></div></div><div id="notesSection" class="hide-notes-print">
+    <div class="line hide-discount-print" id="discountRow"><span>Discount (BDT)</span><input id="discount" class="noprint" aria-label="Discount amount in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="discountPrint"></strong></div><div class="line"><span>Total amount</span><strong id="total">0</strong></div><div class="line" id="advanceRow"><span>Advance received (BDT)</span><input id="advance" type="number" min="0" step="1" value="0"></div>
+    
+    
+<!-- bKash Charge -->
+
+<div class="line" id="bkashChargeRow" hidden>
+
+    <span>bKash Charge (1.5%)</span>
+
+    <strong id="bkashChargePrint">0 Tk</strong>
+
+</div>
+
+<!-- Net Advance Received -->
+
+<div class="line" id="netAdvanceRow" hidden>
+
+    <span>Net Advance Received</span>
+
+    <strong id="netAdvancePrint">0 Tk</strong>
+
+</div>
+
+    <div class="line due">
+        
+        <span>Due amount</span><span id="due">0</span></div><div class="line" id="creditrow" hidden style="display:none"><span>Overpayment</span><span id="credit"></span></div><div class="line" id="paymentStatusRow"><span>Payment status</span><span class="status" id="status">UNPAID</span></div></div><div id="notesSection" class="hide-notes-print">
 
     <h2>Order / delivery notes</h2>
 
