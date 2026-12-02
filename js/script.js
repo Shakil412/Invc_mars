@@ -638,3 +638,89 @@ async function downloadInvoicePDF() {
         button.textContent = 'Download PDF';
     }
 }
+
+
+
+// =================================
+// PAYMENT METHOD SELECTION
+// =================================
+
+function togglePaymentMenu() {
+
+    const menu = $('paymentOptions');
+
+    menu.hidden = !menu.hidden;
+
+    $('paymentSelected').setAttribute(
+        'aria-expanded',
+        String(!menu.hidden)
+    );
+
+}
+
+function selectPayment(method, image) {
+
+    const imagePath = 'assets/' + image;
+
+    // Save selected payment method
+
+    $('paymentMethod').value = method;
+
+    // Update website dropdown
+
+    $('selectedPaymentText').textContent = method;
+
+    $('selectedPaymentIcon').src = imagePath;
+
+    $('selectedPaymentIcon').hidden = false;
+
+    // Update PDF payment method
+
+    $('printPaymentText').textContent = method;
+
+    $('printPaymentIcon').src = imagePath;
+
+    $('printPaymentIcon').hidden = false;
+
+    // Close dropdown
+
+    $('paymentOptions').hidden = true;
+
+    $('paymentSelected').setAttribute(
+        'aria-expanded', 'false'
+    );
+
+}
+
+// Close dropdown when clicking outside
+
+document.addEventListener('click', function(e) {
+
+    if (!$('paymentDropdown').contains(e.target)) {
+
+        $('paymentOptions').hidden = true;
+
+        $('paymentSelected').setAttribute(
+            'aria-expanded', 'false'
+        );
+
+    }
+
+});
+
+// Close dropdown using Escape key
+
+document.addEventListener('keydown', function(e) {
+
+    if (e.key === 'Escape') {
+
+        $('paymentOptions').hidden = true;
+
+        $('paymentSelected').setAttribute(
+            'aria-expanded', 'false'
+        );
+
+    }
+
+});
+
