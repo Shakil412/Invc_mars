@@ -314,3 +314,22 @@ main.pdf-export-page {
 }
 
 
+/* =================================
+   FLAT PRICE - HIDE WEIGHT COLUMN
+================================= */
+
+/* Print / Save as PDF */
+
+@media print {
+    body.flat-price-mode .weight-unit-column {
+        display: none !important;
+    }
+}
+
+/* Direct Download PDF */
+
+body.flat-price-mode .pdf-export-page .weight-unit-column {
+    display: none !important;
+}
+
+
