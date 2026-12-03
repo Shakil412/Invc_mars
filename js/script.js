@@ -94,6 +94,8 @@ function add() {
                 ×
             </button>
         </td>
+        <td class="wholesale-pdf-column wholesale-fx"></td>
+        <td class="wholesale-pdf-column wholesale-markup"></td>
     `;
 
     $('items').append(tr);
@@ -124,6 +126,9 @@ function calc() {
 
     const isFlat =
         $('pricingMethod').value === 'flat';
+
+    const showWholesaleRates = !isFlat && $('pricingMode').value === 'wholesale';
+    document.body.classList.toggle('wholesale-pdf-mode', showWholesaleRates);
 
     $('fx').disabled = isFlat;
 
@@ -228,6 +233,11 @@ function calc() {
 
         tr.querySelector('.amount').textContent =
             fmt(v * q);
+
+        tr.querySelector('.wholesale-fx').textContent = showWholesaleRates
+            ? num($('fx')).toFixed(2) : '';
+        tr.querySelector('.wholesale-markup').textContent = showWholesaleRates
+            ? num($('wholesalePercent')).toString() + '%' : '';
 
         subtotal += v * q;
 
@@ -843,6 +853,8 @@ async function downloadInvoicePDF() {
             );
 
         }
+
+        copy.classList.toggle('wholesale-pdf-mode', document.body.classList.contains('wholesale-pdf-mode'));
 
         host.appendChild(copy);
 
