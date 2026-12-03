@@ -56,13 +56,22 @@ function add() {
         </td>
 
         <td class="internal">
+
             <input aria-label="RM price"
                 class="rm"
                 type="number"
                 min="0"
                 step="0.01"
                 placeholder="0.00">
-            <input aria-label="Unit Price BDT" class="flat-price" type="number" min="0" step="0.01" placeholder="0.00" hidden disabled> 
+
+            <input aria-label="Unit Price BDT"
+                class="flat-price"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                hidden disabled>
+
         </td>
 
         <td class="weight-unit-column">
@@ -90,6 +99,7 @@ function add() {
     $('items').append(tr);
 
     calc();
+
 }
 
 
@@ -100,42 +110,84 @@ function add() {
 function calc() {
 
     const paymentType = $('paymentType').value;
+
     const isCOD = paymentType === 'cod';
+
     const isBank = paymentType === 'bank';
+
     const isDirectPayment = isCOD || isBank;
 
-    const isFlat = $('pricingMethod').value === 'flat';
+
+    // =================================
+    // PRICING METHOD
+    // =================================
+
+    const isFlat =
+        $('pricingMethod').value === 'flat';
+
     $('fx').disabled = isFlat;
+
     $('pricingMode').disabled = isFlat;
-    $('wholesaleSettings').hidden = isFlat || $('pricingMode').value !== 'wholesale';
-    $('entryPriceHeading').textContent = isFlat ? 'Unit Price BDT' : 'RM / unit';
-    $('pricingHint').textContent = isFlat ? 'Flat Price: enter the final BDT unit price. No exchange rate or markup applies.' : 'Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.';
-    $('orderPricingHint').textContent = isFlat ? 'Enter the BDT unit price directly and the estimated weight per unit.' : 'Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.';
+
+    $('wholesaleSettings').hidden =
+        isFlat ||
+        $('pricingMode').value !== 'wholesale';
+
+    $('entryPriceHeading').textContent =
+        isFlat ? 'Unit Price BDT' : 'RM / unit';
+
+    $('pricingHint').textContent = isFlat
+        ? 'Flat Price: enter the final BDT unit price. No exchange rate or markup applies.'
+        : 'Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.';
+
+    $('orderPricingHint').textContent = isFlat
+        ? 'Enter the BDT unit price directly and the estimated weight per unit.'
+        : 'Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.';
+
+
+    // =================================
+    // PAYMENT TYPE
+    // =================================
 
     for (const id of [
         'advanceDetails',
         'advanceRow',
         'paymentStatusRow'
     ]) {
+
         $(id).hidden = isDirectPayment;
+
     }
 
     $('codHighlight').hidden = !isDirectPayment;
-    $('paymentHeading').textContent = isBank ? 'BANK TRANSFER' : 'CASH ON DELIVERY (COD)';
-    $('paymentDescription').textContent = isBank ? 'Payment via bank transfer' : 'Full payment upon delivery';
+
+    $('paymentHeading').textContent = isBank
+        ? 'BANK TRANSFER'
+        : 'CASH ON DELIVERY (COD)';
+
+    $('paymentDescription').textContent = isBank
+        ? 'Payment via bank transfer'
+        : 'Full payment upon delivery';
 
 
-    // Product subtotal and weight
+    // =================================
+    // PRODUCT SUBTOTAL AND WEIGHT
+    // =================================
 
     let subtotal = 0;
+
     let shipping = 0;
 
-    const manualWeightInput = $('manualWeightCharge');
+    const manualWeightInput =
+        $('manualWeightCharge');
 
     const useManualWeight =
         manualWeightInput.value.trim() !== '';
 
-    document.body.classList.toggle('manual-weight-mode', useManualWeight);
+    document.body.classList.toggle(
+        'manual-weight-mode',
+        useManualWeight
+    );
 
 
     // =================================
@@ -144,29 +196,43 @@ function calc() {
 
     for (let tr of $('items').rows) {
 
-        let rm = num(tr.querySelector('.rm'));
+        let rm = num(
+            tr.querySelector('.rm')
+        );
 
         let q = Math.floor(
             num(tr.querySelector('.qty'))
         );
 
-        const rmInput = tr.querySelector('.rm');
-        const flatInput = tr.querySelector('.flat-price');
-        rmInput.hidden = rmInput.disabled = isFlat;
-        flatInput.hidden = flatInput.disabled = !isFlat;
-        let v = isFlat ? num(flatInput) : price(rm);
+        const rmInput =
+            tr.querySelector('.rm');
 
-        const gramsInput = tr.querySelector('.grams');
+        const flatInput =
+            tr.querySelector('.flat-price');
 
-        tr.querySelector('.unit').textContent = fmt(v);
+        rmInput.hidden =
+            rmInput.disabled = isFlat;
 
-        tr.querySelector('.amount').textContent = fmt(v * q);
+        flatInput.hidden =
+            flatInput.disabled = !isFlat;
+
+        let v = isFlat
+            ? num(flatInput)
+            : price(rm);
+
+        const gramsInput =
+            tr.querySelector('.grams');
+
+        tr.querySelector('.unit').textContent =
+            fmt(v);
+
+        tr.querySelector('.amount').textContent =
+            fmt(v * q);
 
         subtotal += v * q;
 
 
         // Automatic weight calculation
-        // Only active when manual charge is empty
 
         if (!useManualWeight) {
 
@@ -177,7 +243,9 @@ function calc() {
 
         }
 
-        gramsInput.disabled = useManualWeight;
+        gramsInput.disabled =
+            useManualWeight;
+
     }
 
 
@@ -185,7 +253,8 @@ function calc() {
     // AUTOMATIC / MANUAL WEIGHT CHARGE
     // =================================
 
-    $('weightRate').disabled = useManualWeight;
+    $('weightRate').disabled =
+        useManualWeight;
 
     if (useManualWeight) {
 
@@ -213,7 +282,6 @@ function calc() {
 
 
     // Hide automatic weight charge in PDF
-    // when manual charge is active or weight is zero
 
     $('weightChargeRow').classList.toggle(
         'hide-weight',
@@ -222,7 +290,6 @@ function calc() {
 
 
     // Hide manual weight charge in PDF
-    // when manual charge is empty or zero
 
     $('manualWeightRow').classList.toggle(
         'hide-weight',
@@ -231,36 +298,27 @@ function calc() {
 
 
     // =================================
-    // DELIVERY CHARGE
+    // OPTIONAL AUTOMATIC FREE DELIVERY
     // =================================
 
+    const autoFreeDelivery =
+        $('autoFreeDelivery').checked;
 
+    const isFreeDelivery =
+        autoFreeDelivery &&
+        subtotal >= 10000;
 
-// =================================
-// OPTIONAL AUTOMATIC FREE DELIVERY
-// =================================
+    let delivery = isFreeDelivery
+        ? 0
+        : num($('delivery'));
 
-const autoFreeDelivery =
-    $('autoFreeDelivery').checked;
+    $('delivery').disabled =
+        isFreeDelivery;
 
-const isFreeDelivery =
-    autoFreeDelivery && subtotal >= 10000;
-
-let delivery = isFreeDelivery
-    ? 0
-    : num($('delivery'));
-
-// Enable or disable manual delivery input
-
-$('delivery').disabled = isFreeDelivery;
-
-// Update PDF delivery charge
-
-$('deliveryPrint').textContent = isFreeDelivery
-    ? 'Free Delivery'
-    : fmt(delivery);
-
-
+    $('deliveryPrint').textContent =
+        isFreeDelivery
+            ? 'Free Delivery'
+            : fmt(delivery);
 
 
     // =================================
@@ -282,7 +340,9 @@ $('deliveryPrint').textContent = isFreeDelivery
     );
 
     $('discountPrint').textContent =
-        discount > 0 ? '- ' + fmt(discount) : '';
+        discount > 0
+            ? '- ' + fmt(discount)
+            : '';
 
 
     // =================================
@@ -291,9 +351,11 @@ $('deliveryPrint').textContent = isFreeDelivery
 
     let rawTotal = gross - discount;
 
-    let total = Math.round(rawTotal / 10) * 10;
+    let total =
+        Math.round(rawTotal / 10) * 10;
 
-    let rounding = total - rawTotal;
+    let rounding =
+        total - rawTotal;
 
     $('roundingPrint').textContent =
         (
@@ -303,67 +365,70 @@ $('deliveryPrint').textContent = isFreeDelivery
 
 
     // =================================
-    // ADVANCE PAYMENT & DUE AMOUNT
+    // AUTOMATIC BKASH CHARGE
     // =================================
 
-    
-// =================================
-// AUTOMATIC BKASH CHARGE CALCULATION
-// =================================
+    const paymentMethod =
+        $('paymentMethod').value;
 
-const paymentMethod = $('paymentMethod').value;
+    const advanceReceived =
+        isDirectPayment
+            ? 0
+            : num($('advance'));
 
-const advanceReceived = isDirectPayment
-    ? 0
-    : num($('advance'));
-
-// Check whether bKash is selected
-
-const isBkash =
-    !isDirectPayment &&
-    paymentMethod === 'bKash' &&
-    advanceReceived > 0;
-
-// bKash charge: 15 Tk per 1000 Tk
-
-const bkashCharge = isBkash
-    ? Math.round(advanceReceived * 0.015)
-    : 0;
-
-// Net advance after deducting charge
-
-let a = Math.max(
-    0,
-    advanceReceived - bkashCharge
-);
-
-// Update bKash charge
-
-$('bkashChargePrint').textContent =
-    '- ' + fmt(bkashCharge);
-
-// Update net advance
-
-$('netAdvancePrint').textContent = fmt(a);
-
-// Show rows only for bKash payment
-
-$('bkashChargeRow').hidden = !isBkash;
-
-$('netAdvanceRow').hidden = !isBkash;
+    const isBkash =
+        !isDirectPayment &&
+        paymentMethod === 'bKash' &&
+        advanceReceived > 0;
 
 
-    $('subtotal').textContent = fmt(subtotal);
+    // bKash charge: 15 Tk per 1000 Tk
 
-    $('total').textContent = fmt(total);
+    const bkashCharge = isBkash
+        ? Math.round(advanceReceived * 0.015)
+        : 0;
+
+
+    // Net advance after deducting charge
+
+    let a = Math.max(
+        0,
+        advanceReceived - bkashCharge
+    );
+
+    $('bkashChargePrint').textContent =
+        '- ' + fmt(bkashCharge);
+
+    $('netAdvancePrint').textContent =
+        fmt(a);
+
+    $('bkashChargeRow').hidden =
+        !isBkash;
+
+    $('netAdvanceRow').hidden =
+        !isBkash;
+
+
+    // =================================
+    // FINAL AMOUNT
+    // =================================
+
+    $('subtotal').textContent =
+        fmt(subtotal);
+
+    $('total').textContent =
+        fmt(total);
 
     $('due').textContent =
         fmt(Math.max(0, total - a));
 
 
-    // Credit amount
+    // =================================
+    // CREDIT / OVERPAYMENT
+    // =================================
 
-    $('creditrow').hidden = !(a > total);
+    $('creditrow').hidden =
+        !(a > total);
 
     $('creditrow').style.display =
         a > total ? 'flex' : 'none';
@@ -372,7 +437,9 @@ $('netAdvanceRow').hidden = !isBkash;
         fmt(Math.max(0, a - total));
 
 
-    // Payment status
+    // =================================
+    // PAYMENT STATUS
+    // =================================
 
     $('status').textContent =
         gross === 0 ? 'NO ORDER' :
@@ -380,10 +447,22 @@ $('netAdvanceRow').hidden = !isBkash;
         a > 0 ? 'PARTIALLY PAID' :
         'UNPAID';
 
+
+    // =================================
+    // FLAT PRICE PDF MODE
+    // =================================
+
     document.body.classList.toggle(
-    'flat-price-mode',
-    $('pricingMethod').value === 'flat'
-);
+        'flat-price-mode',
+        isFlat
+    );
+
+
+    // =================================
+    // UPDATE DELIVERY STATUS
+    // =================================
+
+    updateDeliveryStatus();
 
 }
 
@@ -401,20 +480,40 @@ async function printInvoice(download = false) {
 
     if (
         $('pricingMethod').value !== 'flat' &&
-        (!$('fx').checkValidity() || num($('fx')) <= 0)
+        (
+            !$('fx').checkValidity() ||
+            num($('fx')) <= 0
+        )
     ) {
+
         alert('Enter a valid positive exchange rate.');
+
         return;
+
     }
 
 
-    if ($('pricingMethod').value === 'flat' && Array.from($('items').rows).some(tr => {
-        const field = tr.querySelector('.flat-price');
-        return field.value.trim() === '' || !field.checkValidity();
-    })) {
+    // Validate flat price
+
+    if (
+        $('pricingMethod').value === 'flat' &&
+        Array.from($('items').rows).some(tr => {
+
+            const field =
+                tr.querySelector('.flat-price');
+
+            return field.value.trim() === '' ||
+                !field.checkValidity();
+
+        })
+    ) {
+
         alert('Enter a valid BDT unit price for every product.');
+
         return;
+
     }
+
 
     // Validate manual weight charge
 
@@ -425,11 +524,11 @@ async function printInvoice(download = false) {
         );
 
         return;
+
     }
 
 
     // Validate automatic weight rate
-    // Only when manual charge is not active
 
     if (
         $('manualWeightCharge').value.trim() === '' &&
@@ -441,6 +540,7 @@ async function printInvoice(download = false) {
         );
 
         return;
+
     }
 
 
@@ -453,6 +553,7 @@ async function printInvoice(download = false) {
         );
 
         return;
+
     }
 
 
@@ -470,10 +571,11 @@ async function printInvoice(download = false) {
         alert('Enter a valid wholesale percentage.');
 
         return;
+
     }
 
 
-    // Validate discount and advance payment
+    // Validate discount and advance
 
     if (
         !$('discount').checkValidity() ||
@@ -486,26 +588,44 @@ async function printInvoice(download = false) {
         alert('Enter a valid discount or advance amount.');
 
         return;
+
     }
 
 
     // Save customer details to database
 
     if (await saveCustomerBeforePrint()) {
-        if (download) { await downloadInvoicePDF(); return; }
 
-        const previousTitle = document.title;
+        if (download) {
 
-        const invoiceNumber = $('inv').value.trim();
+            await downloadInvoicePDF();
+
+            return;
+
+        }
+
+        const previousTitle =
+            document.title;
+
+        const invoiceNumber =
+            $('inv').value.trim();
 
         if (invoiceNumber) {
-            document.title = invoiceNumber;
+
+            document.title =
+                invoiceNumber;
+
         }
 
         try {
+
             window.print();
+
         } finally {
-            document.title = previousTitle;
+
+            document.title =
+                previousTitle;
+
         }
 
     }
@@ -517,11 +637,20 @@ async function printInvoice(download = false) {
 // AUTOMATIC CALCULATION EVENTS
 // =================================
 
-document.addEventListener('input', calc);
+document.addEventListener(
+    'input',
+    calc
+);
 
-document.addEventListener('change', calc);
+document.addEventListener(
+    'change',
+    calc
+);
 
-window.addEventListener('beforeprint', calc);
+window.addEventListener(
+    'beforeprint',
+    calc
+);
 
 
 // =================================
@@ -534,12 +663,13 @@ $('date').value = [
 
     d.getFullYear(),
 
-    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getMonth() + 1)
+        .padStart(2, '0'),
 
-    String(d.getDate()).padStart(2, '0')
+    String(d.getDate())
+        .padStart(2, '0')
 
 ].join('-');
-
 
 $('inv').value =
     'MARS-' +
@@ -559,9 +689,11 @@ add();
 
 function updateNotes() {
 
-    const notes = $('notes').value.trim();
+    const notes =
+        $('notes').value.trim();
 
-    $('notesPrint').textContent = notes;
+    $('notesPrint').textContent =
+        notes;
 
     $('notesSection').classList.toggle(
         'hide-notes-print',
@@ -587,103 +719,462 @@ updateNotes();
 // SHOW FULL CUSTOMER ADDRESS IN PDF
 // =================================
 
-window.addEventListener('beforeprint', () => {
+window.addEventListener(
+    'beforeprint',
+    () => {
 
-    $('addressPrint').textContent =
-        $('customerAddress').value;
+        $('addressPrint').textContent =
+            $('customerAddress').value;
 
-});
-
-// Direct PDF export: use a separate print-style snapshot, never the live editor.
-async function downloadInvoicePDF() {
-    const button = $('downloadPDF');
-    if (button.disabled) return;
-    button.disabled = true;
-    button.textContent = 'Preparing PDF...';
-    let host;
-    try {
-        if (typeof window.html2canvas !== 'function' || !window.jspdf?.jsPDF) throw new Error('PDF library unavailable. Check your internet connection and retry.');
-        calc();
-        updateNotes();
-        $('addressPrint').textContent = $('customerAddress').value;
-        const source = document.querySelector('main');
-        const copy = source.cloneNode(true);
-        const originals = source.querySelectorAll('input:not([type="hidden"]), textarea, select');
-        copy.querySelectorAll('input:not([type="hidden"]), textarea, select').forEach((field, i) => {
-            const original = originals[i];
-            if (field.closest('.internal, .noprint, [hidden]') || field.id === 'customerAddress' || field.id === 'notes') return;
-            const text = document.createElement('span');
-            text.className = 'pdf-field';
-            if (field.id) text.id = field.id;
-            text.style.cssText = field.style.cssText;
-            text.textContent = original.value;
-            field.replaceWith(text);
-        });
-        host = document.createElement('div');
-        host.className = 'pdf-export' + (document.body.classList.contains('manual-weight-mode') ? ' manual-weight-mode' : '');
-        copy.classList.add('pdf-export-page');
-        if (document.body.classList.contains('manual-weight-mode')) copy.classList.add('manual-weight-mode');
-        host.appendChild(copy);
-        document.body.appendChild(host);
-        await Promise.all(Array.from(copy.querySelectorAll('img'), img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
-        if (document.fonts) await document.fonts.ready;
-        const filename = ($('inv').value.trim() || 'MARS-Invoice').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        // Capture the actual mounted invoice, without html2pdf's second clone.
-        const canvas = await window.html2canvas(copy, {
-            scale: 2, backgroundColor: '#ffffff', useCORS: true,
-            scrollX: 0, scrollY: 0, windowWidth: 794,
-            windowHeight: Math.max(1123, copy.scrollHeight + 40),
-            width: copy.offsetWidth, height: copy.scrollHeight
-        });
-        if (!canvas || !canvas.width || !canvas.height) throw new Error('Invoice rendering returned an empty canvas.');
-        const ctx = canvas.getContext('2d');
-        const sample = document.createElement('canvas');
-        sample.width = 100; sample.height = 150;
-        const sc = sample.getContext('2d');
-        sc.drawImage(canvas, 0, 0, 100, 150);
-        const pixels = sc.getImageData(0, 0, 100, 150).data;
-        let ink = 0;
-        for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i+3] > 0 && Math.min(pixels[i], pixels[i+1], pixels[i+2]) < 225) ink++;
-        }
-        if (ink < 10) throw new Error('Invoice rendered blank. Please use Print / Save as PDF.');
-        // Explicitly add non-empty canvas slices to A4 pages.
-        const pdf = new window.jspdf.jsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
-        const pageWidth = 190, pageHeight = 277;
-        const maxSlice = Math.floor(canvas.width * pageHeight / pageWidth);
-        const ratio = canvas.width / copy.offsetWidth;
-        const top = copy.getBoundingClientRect().top;
-        const breaks = Array.from(copy.querySelectorAll('header, h2, tr, .line, .terms li, footer'))
-            .filter(el => el.getBoundingClientRect().height > 0)
-            .map(el => Math.floor((el.getBoundingClientRect().top - top) * ratio))
-            .sort((a,b) => a-b);
-        let y = 0;
-        while (y < canvas.height) {
-            let end = Math.min(y + maxSlice, canvas.height);
-            if (end < canvas.height) {
-                const safe = breaks.filter(b => b > y + maxSlice * .65 && b <= end).pop();
-                if (safe) end = safe;
-            }
-            const slice = document.createElement('canvas');
-            slice.width = canvas.width;
-            slice.height = end - y;
-            slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
-            if (y) pdf.addPage();
-            pdf.addImage(slice.toDataURL('image/png', .98), 'JPEG', 10, 10, pageWidth, slice.height * pageWidth / canvas.width);
-            y = end;
-            slice.width = slice.height = 1;
-        }
-        pdf.save(filename);
-    } catch (error) {
-        alert('PDF download failed: ' + error.message + ' You can still use Print / Save as PDF.');
-    } finally {
-        if (host) host.remove();
-        button.disabled = false;
-        button.textContent = 'Download PDF';
     }
-}
+);
 
+
+// =================================
+// DIRECT PDF DOWNLOAD
+// =================================
+
+async function downloadInvoicePDF() {
+
+    const button = $('downloadPDF');
+
+    if (button.disabled) return;
+
+    button.disabled = true;
+
+    button.textContent = 'Preparing PDF...';
+
+    let host;
+
+    try {
+
+        if (
+            typeof window.html2canvas !== 'function' ||
+            !window.jspdf?.jsPDF
+        ) {
+
+            throw new Error(
+                'PDF library unavailable. Check your internet connection and retry.'
+            );
+
+        }
+
+        calc();
+
+        updateNotes();
+
+        updateDeliveryStatus();
+
+        $('addressPrint').textContent =
+            $('customerAddress').value;
+
+        const source =
+            document.querySelector('main');
+
+        const copy =
+            source.cloneNode(true);
+
+        const originals =
+            source.querySelectorAll(
+                'input:not([type="hidden"]), textarea, select'
+            );
+
+        copy.querySelectorAll(
+            'input:not([type="hidden"]), textarea, select'
+        ).forEach((field, i) => {
+
+            const original = originals[i];
+
+            if (
+                field.closest('.internal, .noprint, [hidden]') ||
+                field.id === 'customerAddress' ||
+                field.id === 'notes'
+            ) return;
+
+            const text =
+                document.createElement('span');
+
+            text.className =
+                'pdf-field';
+
+            if (field.id) {
+
+                text.id = field.id;
+
+            }
+
+            text.style.cssText =
+                field.style.cssText;
+
+            text.textContent =
+                original.value;
+
+            field.replaceWith(text);
+
+        });
+
+
+        // Create PDF export container
+
+        host = document.createElement('div');
+
+        host.className =
+            'pdf-export' +
+            (
+                document.body.classList.contains(
+                    'manual-weight-mode'
+                )
+                    ? ' manual-weight-mode'
+                    : ''
+            );
+
+        copy.classList.add(
+            'pdf-export-page'
+        );
+
+        if (
+            document.body.classList.contains(
+                'manual-weight-mode'
+            )
+        ) {
+
+            copy.classList.add(
+                'manual-weight-mode'
+            );
+
+        }
+
+        host.appendChild(copy);
+
+        document.body.appendChild(host);
+
+
+        // Wait for images
+
+        await Promise.all(
+
+            Array.from(
+                copy.querySelectorAll('img'),
+                img => img.decode
+                    ? img.decode().catch(() => {})
+                    : Promise.resolve()
+            )
+
+        );
+
+
+        // Wait for fonts
+
+        if (document.fonts) {
+
+            await document.fonts.ready;
+
+        }
+
+
+        // Invoice number as filename
+
+        const filename = (
+            $('inv').value.trim() ||
+            'MARS-Invoice'
+        ).replace(
+            /[\\/:*?"<>|]/g,
+            '-'
+        ) + '.pdf';
+
+
+        // Wait for rendering
+
+        await new Promise(resolve =>
+            requestAnimationFrame(() =>
+                requestAnimationFrame(resolve)
+            )
+        );
+
+
+        // Render invoice canvas
+
+        const canvas =
+            await window.html2canvas(copy, {
+
+                scale: 2,
+
+                backgroundColor: '#ffffff',
+
+                useCORS: true,
+
+                scrollX: 0,
+
+                scrollY: 0,
+
+                windowWidth: 794,
+
+                windowHeight: Math.max(
+                    1123,
+                    copy.scrollHeight + 40
+                ),
+
+                width: copy.offsetWidth,
+
+                height: copy.scrollHeight
+
+            });
+
+
+        // Check canvas
+
+        if (
+            !canvas ||
+            !canvas.width ||
+            !canvas.height
+        ) {
+
+            throw new Error(
+                'Invoice rendering returned an empty canvas.'
+            );
+
+        }
+
+
+        // Detect blank PDF
+
+        const sample =
+            document.createElement('canvas');
+
+        sample.width = 100;
+
+        sample.height = 150;
+
+        const sc =
+            sample.getContext('2d');
+
+        sc.drawImage(
+            canvas,
+            0,
+            0,
+            100,
+            150
+        );
+
+        const pixels =
+            sc.getImageData(
+                0,
+                0,
+                100,
+                150
+            ).data;
+
+        let ink = 0;
+
+        for (
+            let i = 0;
+            i < pixels.length;
+            i += 4
+        ) {
+
+            if (
+                pixels[i + 3] > 0 &&
+                Math.min(
+                    pixels[i],
+                    pixels[i + 1],
+                    pixels[i + 2]
+                ) < 225
+            ) {
+
+                ink++;
+
+            }
+
+        }
+
+        if (ink < 10) {
+
+            throw new Error(
+                'Invoice rendered blank. Please use Print / Save as PDF.'
+            );
+
+        }
+
+
+        // =================================
+        // CREATE A4 PDF
+        // =================================
+
+        const pdf =
+            new window.jspdf.jsPDF({
+
+                unit: 'mm',
+
+                format: 'a4',
+
+                orientation: 'portrait'
+
+            });
+
+        const pageWidth = 190;
+
+        const pageHeight = 277;
+
+        const maxSlice = Math.floor(
+            canvas.width *
+            pageHeight /
+            pageWidth
+        );
+
+        const ratio =
+            canvas.width /
+            copy.offsetWidth;
+
+        const top =
+            copy.getBoundingClientRect().top;
+
+
+        // Find safe page breaks
+
+        const breaks = Array.from(
+
+            copy.querySelectorAll(
+                'header, h2, tr, .line, .terms li, footer'
+            )
+
+        )
+
+        .filter(el =>
+            el.getBoundingClientRect().height > 0
+        )
+
+        .map(el =>
+            Math.floor(
+                (
+                    el.getBoundingClientRect().top -
+                    top
+                ) * ratio
+            )
+        )
+
+        .sort((a, b) => a - b);
+
+
+        // Generate PDF pages
+
+        let y = 0;
+
+        while (y < canvas.height) {
+
+            let end = Math.min(
+                y + maxSlice,
+                canvas.height
+            );
+
+            if (end < canvas.height) {
+
+                const safe = breaks.filter(
+                    b =>
+                        b > y + maxSlice * .65 &&
+                        b <= end
+                ).pop();
+
+                if (safe) {
+
+                    end = safe;
+
+                }
+
+            }
+
+            const slice =
+                document.createElement('canvas');
+
+            slice.width =
+                canvas.width;
+
+            slice.height =
+                end - y;
+
+            slice.getContext('2d').drawImage(
+
+                canvas,
+
+                0,
+
+                y,
+
+                canvas.width,
+
+                slice.height,
+
+                0,
+
+                0,
+
+                canvas.width,
+
+                slice.height
+
+            );
+
+            if (y) {
+
+                pdf.addPage();
+
+            }
+
+            pdf.addImage(
+
+                slice.toDataURL('image/png'),
+
+                'PNG',
+
+                10,
+
+                10,
+
+                pageWidth,
+
+                slice.height *
+                pageWidth /
+                canvas.width
+
+            );
+
+            y = end;
+
+            slice.width = 1;
+
+            slice.height = 1;
+
+        }
+
+
+        // Download PDF
+
+        pdf.save(filename);
+
+
+    } catch (error) {
+
+        alert(
+            'PDF download failed: ' +
+            error.message +
+            ' You can still use Print / Save as PDF.'
+        );
+
+    } finally {
+
+        if (host) {
+
+            host.remove();
+
+        }
+
+        button.disabled = false;
+
+        button.textContent =
+            'Download PDF';
+
+    }
+
+}
 
 
 // =================================
@@ -692,82 +1183,118 @@ async function downloadInvoicePDF() {
 
 function togglePaymentMenu() {
 
-    const menu = $('paymentOptions');
+    const menu =
+        $('paymentOptions');
 
-    menu.hidden = !menu.hidden;
+    menu.hidden =
+        !menu.hidden;
 
     $('paymentSelected').setAttribute(
+
         'aria-expanded',
+
         String(!menu.hidden)
+
     );
 
 }
+
 
 function selectPayment(method, image) {
 
-    const imagePath = 'assets/' + image;
+    const imagePath =
+        'assets/' + image;
+
 
     // Save selected payment method
 
-    $('paymentMethod').value = method;
+    $('paymentMethod').value =
+        method;
+
 
     // Update website dropdown
 
-    $('selectedPaymentText').textContent = method;
+    $('selectedPaymentText').textContent =
+        method;
 
-    $('selectedPaymentIcon').src = imagePath;
+    $('selectedPaymentIcon').src =
+        imagePath;
 
-    $('selectedPaymentIcon').hidden = false;
+    $('selectedPaymentIcon').hidden =
+        false;
+
 
     // Update PDF payment method
 
-    $('printPaymentText').textContent = method;
+    $('printPaymentText').textContent =
+        method;
 
-    $('printPaymentIcon').src = imagePath;
+    $('printPaymentIcon').src =
+        imagePath;
 
-    $('printPaymentIcon').hidden = false;
+    $('printPaymentIcon').hidden =
+        false;
+
 
     // Close dropdown
 
-    $('paymentOptions').hidden = true;
+    $('paymentOptions').hidden =
+        true;
 
     $('paymentSelected').setAttribute(
-        'aria-expanded', 'false'
+        'aria-expanded',
+        'false'
     );
-calc();
+
+    calc();
+
 }
+
 
 // Close dropdown when clicking outside
 
-document.addEventListener('click', function(e) {
+document.addEventListener(
+    'click',
+    function(e) {
 
-    if (!$('paymentDropdown').contains(e.target)) {
+        if (
+            !$('paymentDropdown').contains(e.target)
+        ) {
 
-        $('paymentOptions').hidden = true;
+            $('paymentOptions').hidden =
+                true;
 
-        $('paymentSelected').setAttribute(
-            'aria-expanded', 'false'
-        );
+            $('paymentSelected').setAttribute(
+                'aria-expanded',
+                'false'
+            );
+
+        }
 
     }
+);
 
-});
 
 // Close dropdown using Escape key
 
-document.addEventListener('keydown', function(e) {
+document.addEventListener(
+    'keydown',
+    function(e) {
 
-    if (e.key === 'Escape') {
+        if (e.key === 'Escape') {
 
-        $('paymentOptions').hidden = true;
+            $('paymentOptions').hidden =
+                true;
 
-        $('paymentSelected').setAttribute(
-            'aria-expanded', 'false'
-        );
+            $('paymentSelected').setAttribute(
+                'aria-expanded',
+                'false'
+            );
+
+        }
 
     }
-
-});
+);
 
 
 // =================================
@@ -776,57 +1303,181 @@ document.addEventListener('keydown', function(e) {
 
 function updateDeliveryStatus() {
 
-    const status = $('deliveryStatus').value;
-    const paymentType = $('paymentType').value;
+    const statusField =
+        $('deliveryStatus');
+
+    const statusElement =
+        $('deliveryStatusPrint');
+
+    const highlight =
+        $('codHighlight');
+
+    const heading =
+        $('paymentHeading');
+
+    const description =
+        $('paymentDescription');
+
+
+    // Prevent missing HTML element errors
+
+    if (
+        !statusField ||
+        !statusElement ||
+        !highlight ||
+        !heading ||
+        !description
+    ) return;
+
+
+    const status =
+        statusField.value;
+
+    const paymentType =
+        $('paymentType').value;
+
+
+    // Delivery status labels
 
     const statusLabels = {
+
         pending: 'DELIVERY PENDING',
+
         partial: 'PARTIAL DELIVERY',
+
         completed: 'DELIVERY COMPLETED'
+
     };
 
-    const statusElement = $('deliveryStatusPrint');
 
-    statusElement.textContent = statusLabels[status];
+    // Update delivery status text
+
+    statusElement.textContent =
+        statusLabels[status] ||
+        statusLabels.pending;
+
+
+    // Remove previous status classes
 
     statusElement.classList.remove(
+
         'pending',
+
         'partial',
+
         'completed'
+
     );
 
-    statusElement.classList.add(status);
 
-    // Always show delivery status
+    // Apply selected status class
 
-    $('codHighlight').hidden = false;
-    $('codHighlight').style.display = 'block';
+    statusElement.classList.add(
 
-    // For advance payment, show delivery status only
+        statusLabels[status]
+            ? status
+            : 'pending'
 
-    const isAdvance = paymentType === 'advance';
+    );
 
-    $('paymentHeading').style.display =
+
+    // Always display highlight box
+
+    highlight.hidden = false;
+
+    highlight.style.display = 'block';
+
+
+    // Payment type conditions
+
+    const isAdvance =
+        paymentType === 'advance';
+
+    const isCOD =
+        paymentType === 'cod';
+
+    const isBank =
+        paymentType === 'bank';
+
+
+    // Cash on Delivery
+
+    if (isCOD) {
+
+        heading.textContent =
+            'CASH ON DELIVERY (COD)';
+
+        description.textContent =
+            'Full payment upon delivery';
+
+    }
+
+
+    // Bank Transfer
+
+    else if (isBank) {
+
+        heading.textContent =
+            'BANK TRANSFER';
+
+        description.textContent =
+            'Payment via bank transfer';
+
+    }
+
+
+    // Advance payment:
+    // Only show delivery status
+
+    heading.style.display =
         isAdvance ? 'none' : '';
 
-    $('paymentDescription').style.display =
+    description.style.display =
         isAdvance ? 'none' : '';
+
+
+    // Remove divider for advance payment
 
     statusElement.classList.toggle(
+
         'status-only',
+
         isAdvance
+
     );
 
 }
 
-// Update when delivery status changes
 
-$('deliveryStatus').addEventListener(
+// =================================
+// DELIVERY STATUS EVENTS
+// =================================
+
+$('deliveryStatus')?.addEventListener(
+
     'change',
+
     updateDeliveryStatus
+
 );
+
+$('paymentType').addEventListener(
+
+    'change',
+
+    updateDeliveryStatus
+
+);
+
+window.addEventListener(
+
+    'beforeprint',
+
+    updateDeliveryStatus
+
+);
+
 
 // Initialize delivery status
 
 updateDeliveryStatus();
-
