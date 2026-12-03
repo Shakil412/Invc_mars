@@ -769,3 +769,64 @@ document.addEventListener('keydown', function(e) {
 
 });
 
+
+// =================================
+// DELIVERY STATUS FUNCTION
+// =================================
+
+function updateDeliveryStatus() {
+
+    const status = $('deliveryStatus').value;
+    const paymentType = $('paymentType').value;
+
+    const statusLabels = {
+        pending: 'DELIVERY PENDING',
+        partial: 'PARTIAL DELIVERY',
+        completed: 'DELIVERY COMPLETED'
+    };
+
+    const statusElement = $('deliveryStatusPrint');
+
+    statusElement.textContent = statusLabels[status];
+
+    statusElement.classList.remove(
+        'pending',
+        'partial',
+        'completed'
+    );
+
+    statusElement.classList.add(status);
+
+    // Always show delivery status
+
+    $('codHighlight').hidden = false;
+    $('codHighlight').style.display = 'block';
+
+    // For advance payment, show delivery status only
+
+    const isAdvance = paymentType === 'advance';
+
+    $('paymentHeading').style.display =
+        isAdvance ? 'none' : '';
+
+    $('paymentDescription').style.display =
+        isAdvance ? 'none' : '';
+
+    statusElement.classList.toggle(
+        'status-only',
+        isAdvance
+    );
+
+}
+
+// Update when delivery status changes
+
+$('deliveryStatus').addEventListener(
+    'change',
+    updateDeliveryStatus
+);
+
+// Initialize delivery status
+
+updateDeliveryStatus();
+
