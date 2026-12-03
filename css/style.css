@@ -663,3 +663,38 @@ body.flat-price-mode .pdf-export-page .weight-unit-column {
     display: none !important;
 }
 
+
+/* Wholesale-only PDF columns: hidden in the live editor. */
+.wholesale-pdf-column { display: none !important; }
+@media print {
+    body.wholesale-pdf-mode .scroll > table .wholesale-pdf-column { display: table-cell !important; text-align: center; white-space: nowrap; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(1) { width: 26%; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(2) { width: 7%; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(4) { width: 16%; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(5) { width: 16%; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(6) { width: 17%; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(8) { width: 9%; }
+    body.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(9) { width: 9%; }
+    body.wholesale-pdf-mode .scroll > table th.wholesale-pdf-column { font-size: 10px; padding-left: 2px; padding-right: 2px; }
+    body.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(1) { width: 36%; }
+    body.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(2) { width: 8%; }
+    body.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(5) { width: 18%; }
+    body.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(6) { width: 18%; }
+    body.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(8) { width: 10%; }
+    body.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(9) { width: 10%; }
+}
+.pdf-export-page.wholesale-pdf-mode .scroll > table .wholesale-pdf-column { display: table-cell !important; text-align: center; white-space: nowrap; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(1) { width: 26%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(2) { width: 7%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(4) { width: 16%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(5) { width: 16%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(6) { width: 17%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(8) { width: 9%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table :is(th,td):nth-child(9) { width: 9%; }
+.pdf-export-page.wholesale-pdf-mode .scroll > table th.wholesale-pdf-column { font-size: 10px; padding-left: 2px; padding-right: 2px; }
+.pdf-export-page.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(1) { width: 36%; }
+.pdf-export-page.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(2) { width: 8%; }
+.pdf-export-page.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(5) { width: 18%; }
+.pdf-export-page.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(6) { width: 18%; }
+.pdf-export-page.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(8) { width: 10%; }
+.pdf-export-page.wholesale-pdf-mode.manual-weight-mode .scroll > table :is(th,td):nth-child(9) { width: 10%; }
