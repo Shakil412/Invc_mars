@@ -83,6 +83,7 @@ function add() {
                 placeholder="0">
         </td>
 
+        <td class="wholesale-pdf-column wholesale-rm-unit"></td>
         <td class="money unit"></td>
 
         <td class="money amount"></td>
@@ -234,6 +235,8 @@ function calc() {
         tr.querySelector('.amount').textContent =
             fmt(v * q);
 
+        tr.querySelector('.wholesale-rm-unit').textContent = showWholesaleRates
+            ? rm.toFixed(2) : '';
         tr.querySelector('.wholesale-fx').textContent = showWholesaleRates
             ? num($('fx')).toFixed(2) : '';
         tr.querySelector('.wholesale-markup').textContent = showWholesaleRates
