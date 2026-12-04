@@ -27,7 +27,9 @@ function price(rm) {
         : rm <= 13000 ? 1.10
         : 1.08;
 
-    return rm * num($('fx')) * rate;
+    // Round product price to nearest 10 Tk
+
+    return Math.round((rm * num($('fx')) * rate) / 10) * 10;
 }
 
 
