@@ -27,8 +27,6 @@ function price(rm) {
         : rm <= 13000 ? 1.10
         : 1.08;
 
-    // Round product price to nearest 10 Tk
-
     return Math.round((rm * num($('fx')) * rate) / 10) * 10;
 }
 
@@ -283,6 +281,11 @@ function calc() {
 
     }
 
+
+    // Show pending weight notice only in print / PDF when no charge exists.
+    const weightPending = shipping <= 0;
+    $('pendingWeightRow').hidden = !weightPending;
+    $('pendingWeightNote').hidden = !weightPending;
 
     // Update automatic weight charge
 
