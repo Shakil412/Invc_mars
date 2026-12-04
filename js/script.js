@@ -613,6 +613,9 @@ async function printInvoice(download = false) {
     // Save customer details to database
 
     if (await saveCustomerBeforePrint()) {
+        if (typeof saveInvoiceRecord === "function" && !(await saveInvoiceRecord("final"))) {
+            if (!confirm("Invoice history was not saved. Continue printing without history?")) return;
+        }
 
         if (download) {
 
