@@ -41,8 +41,14 @@ function add() {
 
     tr.innerHTML = `
         <td>
-            <input aria-label="Product name"
-                placeholder="Product / reference">
+            <div class="product-entry">
+                <label class="product-delivered-control noprint" title="Mark product as delivered">
+                    <input type="checkbox" class="product-delivered" aria-label="Mark product as delivered">
+                </label>
+                <input aria-label="Product name"
+                    placeholder="Product / reference">
+            </div>
+            <span class="product-delivered-label printonly" hidden>✓ Delivered</span>
         </td>
 
         <td>
@@ -201,6 +207,9 @@ function calc(fillFullPayment = false) {
     // =================================
 
     for (let tr of $('items').rows) {
+
+        tr.querySelector('.product-delivered-label').hidden =
+            !tr.querySelector('.product-delivered').checked;
 
         let rm = num(
             tr.querySelector('.rm')
