@@ -283,7 +283,7 @@ function calc(fillFullPayment = false) {
 
 
     // Show pending weight notice only in print / PDF when no charge exists.
-    const weightPending = shipping <= 0;
+    const weightPending = shipping <= 0 && paymentType !== 'paid';
     $('pendingWeightRow').hidden = !weightPending;
     $('pendingWeightNote').hidden = !weightPending;
 
@@ -1428,6 +1428,7 @@ function updateDeliveryStatus() {
         paymentType === 'advance';
 
     const isFullyPaid = paymentType === 'paid';
+    highlight.classList.toggle('fully-paid-highlight', isFullyPaid);
 
     const isCOD =
         paymentType === 'cod';
