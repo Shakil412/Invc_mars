@@ -110,7 +110,7 @@ function add() {
 // MAIN INVOICE CALCULATION
 // =================================
 
-function calc() {
+function calc(fillFullPayment = false) {
 
     const paymentType = $('paymentType').value;
 
@@ -389,6 +389,17 @@ function calc() {
     const paymentMethod =
         $('paymentMethod').value;
 
+    // Fill only on explicit selection, never on later price changes or reopening.
+    if (fillFullPayment === true && paymentType === 'paid') {
+        let received = total;
+        if (paymentMethod === 'bKash') {
+            received = Math.round(total / 0.985);
+            while (received - Math.round(received * 0.015) < total) received++;
+            while (received > 0 && received - 1 - Math.round((received - 1) * 0.015) >= total) received--;
+        }
+        $('advance').value = received;
+    }
+
     const advanceReceived =
         isDirectPayment
             ? 0
@@ -598,7 +609,7 @@ async function printInvoice(download = false) {
     if (
         !$('discount').checkValidity() ||
         (
-            $('paymentType').value === 'advance' &&
+            ['advance', 'paid'].includes($('paymentType').value) &&
             !$('advance').checkValidity()
         )
     ) {
@@ -1414,7 +1425,7 @@ function updateDeliveryStatus() {
     // Payment type conditions
 
     const isAdvance =
-        paymentType === 'advance';
+        paymentType === 'advance' || paymentType === 'paid';
 
     const isCOD =
         paymentType === 'cod';
@@ -1500,6 +1511,11 @@ window.addEventListener(
 
 );
 
+
+// Explicit selection records the current full payment once.
+$('paymentType').addEventListener('change', () => {
+    if ($('paymentType').value === 'paid') calc(true);
+});
 
 // Initialize delivery status
 
