@@ -1464,11 +1464,8 @@ function updateDeliveryStatus() {
 
     // Fully Paid: use the existing payment highlight in screen and PDF.
     else if (isFullyPaid) {
-        const paid = $('status').textContent === 'PAID';
-        heading.textContent = paid ? 'FULL PAYMENT RECEIVED' : 'PAYMENT PENDING';
-        description.textContent = paid
-            ? 'Full payment received for the current invoice amount'
-            : 'Outstanding balance remains payable';
+        heading.textContent = 'FULL PAYMENT RECEIVED';
+        description.textContent = 'Full payment received';
     }
 
     // Advance payment:
