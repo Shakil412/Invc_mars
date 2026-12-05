@@ -15,6 +15,18 @@
   #pendingWeightNote { text-align: right; color: #801b35; font-size: 10px; font-style: italic; margin: 5px 0 8px; }
   #codHighlight.fully-paid-highlight #paymentHeading,
   #codHighlight.fully-paid-highlight #paymentDescription { color: #16803c !important; }
+  .product-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .product-entry .product-title-status { flex-basis: 100%; }
+  .product-entry > input { flex: 1; min-width: 65px; }
+  .product-delivered-control { flex: 0 0 auto; margin: 0; display: flex; align-items: center; }
+  .product-delivered-control input { width: 16px; height: 16px; min-width: 0; padding: 0; margin: 0; accent-color: #16803c; cursor: pointer; }
+  .product-delivered-label { display: none !important; color: #16803c; font-size: 10px; font-weight: bold; margin-top: 3px; }
+  @media print {
+    .product-entry { display: block; }
+    .product-delivered-label:not([hidden]) { display: block !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+  .pdf-export .product-entry { display: block; }
+  .pdf-export .product-delivered-label:not([hidden]) { display: block !important; }
 </style>
 <link rel="stylesheet" href="css/records.css">
 </head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
@@ -30,7 +42,7 @@
     <div id="addressPrint" class="printonly"></div>
 </div>
 
-</div><div class="internal"><h2>Pricing settings</h2><div class="settings"><div><label for="fx">Exchange rate (BDT per RM)</label><input id="fx" type="number" min="0.01" step="0.01" value="32.60" required></div><div><label for="weightRate">Weight charge (BDT per KG)</label><input id="weightRate" type="number" min="0" step="0.01" value="1000" required></div><div><label for="pricingMode">Pricing Mode</label><select id="pricingMode"><option value="retail">Retail Price</option><option value="wholesale">Wholesale Price</option></select></div><div><label for="pricingMethod">Pricing Method</label><select id="pricingMethod"><option value="mars" selected>MARS Pricing</option><option value="flat">Flat Price</option></select></div><div id="wholesaleSettings" hidden><label for="wholesalePercent">Wholesale Percentage (%)</label><input id="wholesalePercent" type="number" min="0" step="0.01" value="8"></div></div><p class="hint" id="pricingHint">Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.</p></div><h2>Order details</h2><div class="scroll"><table><thead><tr><th>Product / Model</th><th>Qty</th><th class="internal" id="entryPriceHeading">RM / unit</th><th class="weight-unit-column">Weight / unit (g)</th><th class="wholesale-pdf-column wholesale-rm-unit">RM / unit</th><th>BDT / unit</th><th>Amount (BDT)</th><th class="noprint"></th><th class="wholesale-pdf-column wholesale-fx">RM Rate</th><th class="wholesale-pdf-column wholesale-markup">Markup (%)</th></tr></thead><tbody id="items"></tbody></table></div><div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button></div><p class="hint internal" id="orderPricingHint">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2>Payment details</h2>
+</div><div class="internal"><h2>Pricing settings</h2><div class="settings"><div><label for="fx">Exchange rate (BDT per RM)</label><input id="fx" type="number" min="0.01" step="0.01" value="32.60" required></div><div><label for="weightRate">Weight charge (BDT per KG)</label><input id="weightRate" type="number" min="0" step="0.01" value="1000" required></div><div><label for="pricingMode">Pricing Mode</label><select id="pricingMode"><option value="retail">Retail Price</option><option value="wholesale">Wholesale Price</option></select></div><div><label for="pricingMethod">Pricing Method</label><select id="pricingMethod"><option value="mars" selected>MARS Pricing</option><option value="flat">Flat Price</option></select></div><div id="wholesaleSettings" hidden><label for="wholesalePercent">Wholesale Percentage (%)</label><input id="wholesalePercent" type="number" min="0" step="0.01" value="8"></div></div><p class="hint" id="pricingHint">Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.</p></div><h2>Order details</h2><p class="hint noprint">Check the box beside a product to mark it as delivered on the PDF.</p><div class="scroll"><table><thead><tr><th>Product / Model</th><th>Qty</th><th class="internal" id="entryPriceHeading">RM / unit</th><th class="weight-unit-column">Weight / unit (g)</th><th class="wholesale-pdf-column wholesale-rm-unit">RM / unit</th><th>BDT / unit</th><th>Amount (BDT)</th><th class="noprint"></th><th class="wholesale-pdf-column wholesale-fx">RM Rate</th><th class="wholesale-pdf-column wholesale-markup">Markup (%)</th></tr></thead><tbody id="items"></tbody></table></div><div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button></div><p class="hint internal" id="orderPricingHint">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2>Payment details</h2>
 
 <div class="noprint payment-settings-grid">
 
@@ -275,12 +287,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=weight-status1"></script>
+<script src="js/script.js?v=product-delivered1"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=weight-status1"></script>
+<script src="js/records.js?v=product-delivered1"></script>
 </body>
 </html>
