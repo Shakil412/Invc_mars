@@ -1455,10 +1455,10 @@ function updateDeliveryStatus() {
     else if (isBank) {
 
         heading.textContent =
-            'BANK TRANSFER';
+            'BANK TRANSFER/DEPOSIT';
 
         description.textContent =
-            'Payment via bank transfer';
+            'Payment via bank transfer/deposit';
 
     }
 
