@@ -1425,7 +1425,9 @@ function updateDeliveryStatus() {
     // Payment type conditions
 
     const isAdvance =
-        paymentType === 'advance' || paymentType === 'paid';
+        paymentType === 'advance';
+
+    const isFullyPaid = paymentType === 'paid';
 
     const isCOD =
         paymentType === 'cod';
@@ -1459,6 +1461,15 @@ function updateDeliveryStatus() {
 
     }
 
+
+    // Fully Paid: use the existing payment highlight in screen and PDF.
+    else if (isFullyPaid) {
+        const paid = $('status').textContent === 'PAID';
+        heading.textContent = paid ? 'FULL PAYMENT RECEIVED' : 'PAYMENT PENDING';
+        description.textContent = paid
+            ? 'Full payment received for the current invoice amount'
+            : 'Outstanding balance remains payable';
+    }
 
     // Advance payment:
     // Only show delivery status
