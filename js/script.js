@@ -168,11 +168,11 @@ function calc(fillFullPayment = false) {
     $('codHighlight').hidden = !isDirectPayment;
 
     $('paymentHeading').textContent = isBank
-        ? 'BANK TRANSFER'
+        ? 'BANK TRANSFER/Deposit'
         : 'CASH ON DELIVERY (COD)';
 
     $('paymentDescription').textContent = isBank
-        ? 'Payment via bank transfer'
+        ? 'Payment via bank transfer/deposit'
         : 'Full payment upon delivery';
 
 
