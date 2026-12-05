@@ -41,7 +41,7 @@
             <option value="advance">Advance Payment</option>
             <option value="paid">Fully Paid</option>
             <option value="cod">Cash on Delivery (COD)</option>
-            <option value="bank">Bank Transfer/Deposit </option>
+            <option value="bank">Bank Transfer/Deposit</option>
         </select>
     </div>
 
@@ -60,6 +60,14 @@
             <option value="completed">
                 Delivery Completed
             </option>
+        </select>
+    </div>
+
+    <div class="weight-status-field">
+        <label for="weightChargeStatus">Weight Charge Status</label>
+        <select id="weightChargeStatus">
+            <option value="pending" selected>Pending</option>
+            <option value="paid">Paid</option>
         </select>
     </div>
 
@@ -267,12 +275,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=fully-paid-green4"></script>
+<script src="js/script.js?v=weight-status1"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=customer-restore3"></script>
+<script src="js/records.js?v=weight-status1"></script>
 </body>
 </html>
