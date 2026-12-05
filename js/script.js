@@ -283,7 +283,7 @@ function calc(fillFullPayment = false) {
 
 
     // Show pending weight notice only in print / PDF when no charge exists.
-    const weightPending = shipping <= 0 && paymentType !== 'paid';
+    const weightPending = shipping <= 0 && paymentType !== 'paid' && $('weightChargeStatus').value !== 'paid';
     $('pendingWeightRow').hidden = !weightPending;
     $('pendingWeightNote').hidden = !weightPending;
 
