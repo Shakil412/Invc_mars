@@ -112,6 +112,22 @@ function add() {
 }
 
 
+// Previous balance is entered directly in BDT, not as a product.
+function addOutstanding() {
+    $('outstandingRow').hidden = false;
+    $('outstandingAmount').focus();
+}
+
+function removeOutstanding() {
+    $('outstandingAmount').value = '';
+    $('outstandingRow').hidden = true;
+    $('outstandingAmount').dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function outstandingBalance() {
+    return Math.round(num($('outstandingAmount')));
+}
+
 // =================================
 // MAIN INVOICE CALCULATION
 // =================================
@@ -384,6 +400,16 @@ function calc(fillFullPayment = false) {
     let rounding =
         total - rawTotal;
 
+    // Carry the exact previous balance after current-order discounts and rounding.
+    const outstanding = outstandingBalance();
+    total += outstanding;
+    $('outstandingPrint').textContent = fmt(outstanding);
+    $('outstandingSummaryAmount').textContent = fmt(outstanding);
+    $('outstandingSummary').hidden = outstanding <= 0;
+    $('outstandingRow').classList.toggle('no-outstanding', outstanding <= 0);
+    if (outstanding > 0) $('outstandingRow').hidden = false;
+
+
     $('roundingPrint').textContent =
         (
             rounding > 0 ? '+ ' :
@@ -480,7 +506,7 @@ function calc(fillFullPayment = false) {
     // =================================
 
     $('status').textContent =
-        gross === 0 ? 'NO ORDER' :
+        gross === 0 && outstanding === 0 ? 'NO ORDER' :
         a >= total ? 'PAID' :
         a > 0 ? 'PARTIALLY PAID' :
         'UNPAID';
@@ -552,6 +578,12 @@ async function printInvoice(download = false) {
 
     }
 
+
+    if (!$('outstandingAmount').checkValidity()) {
+        alert('Enter a valid outstanding balance in whole BDT.');
+        $('outstandingAmount').focus();
+        return;
+    }
 
     // Validate manual weight charge
 
