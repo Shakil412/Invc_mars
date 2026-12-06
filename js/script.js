@@ -976,7 +976,7 @@ async function downloadInvoicePDF() {
         const canvas =
             await window.html2canvas(copy, {
 
-                scale: 2,
+                scale: 1.5,
 
                 backgroundColor: '#ffffff',
 
