@@ -27,6 +27,19 @@
   }
   .pdf-export .product-entry { display: block; }
   .pdf-export .product-delivered-label:not([hidden]) { display: block !important; }
+  #outstandingRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-top: 6px; background: #fff6e5; border: 1px solid #ead4ac; border-radius: 5px; color: #805419; }
+  #outstandingRow[hidden], #outstandingSummary[hidden] { display: none !important; }
+  #outstandingRow .outstanding-editor { display: flex; align-items: center; gap: 8px; }
+  #outstandingAmount { width: 135px; min-width: 0; text-align: right; }
+  #outstandingRow .outstanding-title { font-weight: 600; }
+  #outstandingPrint { font-weight: bold; white-space: nowrap; }
+  #outstandingSummary { color: #805419; }
+  @media (max-width: 650px) { #outstandingRow { flex-wrap: wrap; } }
+  @media print {
+    #outstandingRow { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
+    #outstandingRow.no-outstanding { display: none !important; }
+  }
+  .pdf-export #outstandingRow.no-outstanding { display: none !important; }
 </style>
 <link rel="stylesheet" href="css/records.css">
 </head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
@@ -42,7 +55,16 @@
     <div id="addressPrint" class="printonly"></div>
 </div>
 
-</div><div class="internal"><h2>Pricing settings</h2><div class="settings"><div><label for="fx">Exchange rate (BDT per RM)</label><input id="fx" type="number" min="0.01" step="0.01" value="32.60" required></div><div><label for="weightRate">Weight charge (BDT per KG)</label><input id="weightRate" type="number" min="0" step="0.01" value="1000" required></div><div><label for="pricingMode">Pricing Mode</label><select id="pricingMode"><option value="retail">Retail Price</option><option value="wholesale">Wholesale Price</option></select></div><div><label for="pricingMethod">Pricing Method</label><select id="pricingMethod"><option value="mars" selected>MARS Pricing</option><option value="flat">Flat Price</option></select></div><div id="wholesaleSettings" hidden><label for="wholesalePercent">Wholesale Percentage (%)</label><input id="wholesalePercent" type="number" min="0" step="0.01" value="8"></div></div><p class="hint" id="pricingHint">Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.</p></div><h2>Order details</h2><p class="hint noprint">Check the box beside a product to mark it as delivered on the PDF.</p><div class="scroll"><table><thead><tr><th>Product / Model</th><th>Qty</th><th class="internal" id="entryPriceHeading">RM / unit</th><th class="weight-unit-column">Weight / unit (g)</th><th class="wholesale-pdf-column wholesale-rm-unit">RM / unit</th><th>BDT / unit</th><th>Amount (BDT)</th><th class="noprint"></th><th class="wholesale-pdf-column wholesale-fx">RM Rate</th><th class="wholesale-pdf-column wholesale-markup">Markup (%)</th></tr></thead><tbody id="items"></tbody></table></div><div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button></div><p class="hint internal" id="orderPricingHint">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2>Payment details</h2>
+</div><div class="internal"><h2>Pricing settings</h2><div class="settings"><div><label for="fx">Exchange rate (BDT per RM)</label><input id="fx" type="number" min="0.01" step="0.01" value="32.60" required></div><div><label for="weightRate">Weight charge (BDT per KG)</label><input id="weightRate" type="number" min="0" step="0.01" value="1000" required></div><div><label for="pricingMode">Pricing Mode</label><select id="pricingMode"><option value="retail">Retail Price</option><option value="wholesale">Wholesale Price</option></select></div><div><label for="pricingMethod">Pricing Method</label><select id="pricingMethod"><option value="mars" selected>MARS Pricing</option><option value="flat">Flat Price</option></select></div><div id="wholesaleSettings" hidden><label for="wholesalePercent">Wholesale Percentage (%)</label><input id="wholesalePercent" type="number" min="0" step="0.01" value="8"></div></div><p class="hint" id="pricingHint">Retail markup by RM unit price: 30%, 20%, 15%, 12%, 10%, 8%.</p></div><h2>Order details</h2><p class="hint noprint">Check the box beside a product to mark it as delivered on the PDF.</p><div class="scroll"><table><thead><tr><th>Product / Model</th><th>Qty</th><th class="internal" id="entryPriceHeading">RM / unit</th><th class="weight-unit-column">Weight / unit (g)</th><th class="wholesale-pdf-column wholesale-rm-unit">RM / unit</th><th>BDT / unit</th><th>Amount (BDT)</th><th class="noprint"></th><th class="wholesale-pdf-column wholesale-fx">RM Rate</th><th class="wholesale-pdf-column wholesale-markup">Markup (%)</th></tr></thead><tbody id="items"></tbody></table></div>
+<div id="outstandingRow" class="no-outstanding" hidden>
+  <span class="outstanding-title">Outstanding/Due (Previous Balance)</span>
+  <div class="outstanding-editor noprint">
+    <input id="outstandingAmount" aria-label="Previous outstanding amount in BDT" type="number" min="0" step="1" placeholder="BDT">
+    <button type="button" class="secondary" onclick="removeOutstanding()" aria-label="Remove outstanding balance">×</button>
+  </div>
+  <strong id="outstandingPrint" class="printonly">0 Tk</strong>
+</div>
+<div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button><button type="button" class="secondary" onclick="addOutstanding()">Outstanding/Due</button></div><p class="hint internal" id="orderPricingHint">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2>Payment details</h2>
 
 <div class="noprint payment-settings-grid">
 
@@ -239,7 +261,7 @@
     <strong id="roundingPrint">0 Tk</strong>
 </div>
     
-    <div class="line hide-discount-print" id="discountRow"><span>Discount (BDT)</span><input id="discount" class="noprint" aria-label="Discount amount in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="discountPrint"></strong></div><div class="line"><span>Total amount</span><strong id="total">0</strong></div><div class="line" id="advanceRow"><span>Advance received (BDT)</span><input id="advance" type="number" min="0" step="1" value="0"></div>
+    <div class="line hide-discount-print" id="discountRow"><span>Discount (BDT)</span><input id="discount" class="noprint" aria-label="Discount amount in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="discountPrint"></strong></div><div class="line" id="outstandingSummary" hidden><span>Outstanding/Due</span><strong id="outstandingSummaryAmount">0 Tk</strong></div><div class="line"><span>Total amount</span><strong id="total">0</strong></div><div class="line" id="advanceRow"><span>Advance received (BDT)</span><input id="advance" type="number" min="0" step="1" value="0"></div>
     
     
 <!-- bKash Charge -->
@@ -287,12 +309,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=product-delivered1"></script>
+<script src="js/script.js?v=outstanding1"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=product-delivered1"></script>
+<script src="js/records.js?v=outstanding1"></script>
 </body>
 </html>
