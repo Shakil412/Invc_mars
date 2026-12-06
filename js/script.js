@@ -136,6 +136,8 @@ function calc(fillFullPayment = false) {
 
     const paymentType = $('paymentType').value;
 
+    const isNone = paymentType === 'none' || !paymentType;
+
     const isCOD = paymentType === 'cod';
 
     const isBank = paymentType === 'bank';
@@ -183,9 +185,11 @@ function calc(fillFullPayment = false) {
         'paymentStatusRow'
     ]) {
 
-        $(id).hidden = isDirectPayment;
+        $(id).hidden = isDirectPayment || isNone;
 
     }
+
+    $('paymentDetailsHeading').classList.toggle('no-payment-type', isNone);
 
     $('codHighlight').hidden = !isDirectPayment;
 
@@ -436,12 +440,12 @@ function calc(fillFullPayment = false) {
     }
 
     const advanceReceived =
-        isDirectPayment
+        isDirectPayment || isNone
             ? 0
             : num($('advance'));
 
     const isBkash =
-        !isDirectPayment &&
+        !isDirectPayment && !isNone &&
         paymentMethod === 'bKash' &&
         advanceReceived > 0;
 
@@ -1466,7 +1470,7 @@ function updateDeliveryStatus() {
     // Payment type conditions
 
     const isAdvance =
-        paymentType === 'advance';
+        paymentType === 'advance' || paymentType === 'none' || !paymentType;
 
     const isFullyPaid = paymentType === 'paid';
     highlight.classList.toggle('fully-paid-highlight', isFullyPaid);
