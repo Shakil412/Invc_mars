@@ -40,6 +40,11 @@
     #outstandingRow.no-outstanding { display: none !important; }
   }
   .pdf-export #outstandingRow.no-outstanding { display: none !important; }
+  @media print {
+    #paymentDetailsHeading.no-payment-type { display: none !important; }
+  }
+  .pdf-export #paymentDetailsHeading.no-payment-type { display: none !important; }
+  #advanceDetails[hidden], #advanceRow[hidden], #paymentStatusRow[hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="css/records.css">
 </head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
@@ -64,7 +69,7 @@
   </div>
   <strong id="outstandingPrint" class="printonly">0 Tk</strong>
 </div>
-<div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button><button type="button" class="secondary" onclick="addOutstanding()">Outstanding/Due</button></div><p class="hint internal" id="orderPricingHint">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2>Payment details</h2>
+<div class="toolbar noprint"><button class="secondary" onclick="add()">+ Add product</button><button type="button" class="secondary" onclick="addOutstanding()">Outstanding/Due</button></div><p class="hint internal" id="orderPricingHint">Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.</p><h2 id="paymentDetailsHeading">Payment details</h2>
 
 <div class="noprint payment-settings-grid">
 
@@ -72,6 +77,7 @@
         <label for="paymentType">Payment Type</label>
 
         <select id="paymentType">
+            <option value="none" selected>None</option>
             <option value="advance">Advance Payment</option>
             <option value="paid">Fully Paid</option>
             <option value="cod">Cash on Delivery (COD)</option>
@@ -309,12 +315,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=outstanding1"></script>
+<script src="js/script.js?v=payment-none1"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=outstanding1"></script>
+<script src="js/records.js?v=payment-none1"></script>
 </body>
 </html>
