@@ -426,37 +426,29 @@ function calc(fillFullPayment = false) {
     // AUTOMATIC BKASH CHARGE
     // =================================
 
-    const paymentMethod =
-        $('paymentMethod').value;
+    const paymentMethod = $('paymentMethod').value;
+    const additionalPayments = readAdvanceTransactions();
 
-    // Fill only on explicit selection, never on later price changes or reopening.
+    // On explicit Fully Paid selection, fill only the remaining amount in the primary row.
     if (fillFullPayment === true && paymentType === 'paid') {
-        let received = total;
-        if (paymentMethod === 'bKash') {
-            received = Math.round(total / 0.985);
-            while (received - Math.round(received * 0.015) < total) received++;
-            while (received > 0 && received - 1 - Math.round((received - 1) * 0.015) >= total) received--;
-        }
-        $('advance').value = received;
+        const extra = transactionTotals(additionalPayments);
+        $('primaryAdvanceAmount').value = grossPaymentForNet(
+            Math.max(0, total - extra.net), paymentMethod
+        );
     }
 
-    const advanceReceived =
-        isDirectPayment || isNone
-            ? 0
-            : num($('advance'));
+    // Calculate each payment independently. Only bKash payments incur 1.5%.
+    const payments = transactionTotals([
+        { amount: $('primaryAdvanceAmount').value, method: paymentMethod },
+        ...additionalPayments
+    ]);
+    const advanceReceived = isDirectPayment || isNone ? 0 : payments.gross;
+    const bkashCharge = isDirectPayment || isNone ? 0 : payments.fee;
+    const isBkash = !isDirectPayment && !isNone && payments.hasBkash;
 
-    const isBkash =
-        !isDirectPayment && !isNone &&
-        paymentMethod === 'bKash' &&
-        advanceReceived > 0;
-
-
-    // bKash charge: 15 Tk per 1000 Tk
-
-    const bkashCharge = isBkash
-        ? Math.round(advanceReceived * 0.015)
-        : 0;
-
+    $('advance').value = payments.gross;
+    $('advanceTotalText').textContent = fmt(advanceReceived);
+    syncAdvanceTransactionControls();
 
     // Net advance after deducting charge
 
@@ -656,11 +648,11 @@ async function printInvoice(download = false) {
         !$('discount').checkValidity() ||
         (
             ['advance', 'paid'].includes($('paymentType').value) &&
-            !$('advance').checkValidity()
+            !validateTransactionAmounts()
         )
     ) {
 
-        alert('Enter a valid discount or advance amount.');
+        alert('Enter a valid non-negative whole BDT discount or transaction amount.');
 
         return;
 
@@ -1579,7 +1571,7 @@ updateDeliveryStatus();
 
 // =================================
 // ADDITIONAL ADVANCE TRANSACTION DETAILS
-// The original payment method and advance amount calculation are unchanged.
+// Each transaction has its own gross amount and payment method.
 // =================================
 
 function advanceTransactionRows() {
@@ -1590,11 +1582,48 @@ function readAdvanceTransactions() {
     return advanceTransactionRows().map(row => ({
         date: row.querySelector('.transaction-date').value,
         method: row.querySelector('.transaction-method').value,
-        reference: row.querySelector('.transaction-reference').value
+        reference: row.querySelector('.transaction-reference').value,
+        amount: row.querySelector('.transaction-amount').value
     }));
 }
 
+// Whole BDT, matching the existing invoice currency precision.
+function transactionTotals(payments) {
+    let gross = 0, fee = 0, hasBkash = false;
+    for (const payment of payments) {
+        const amount = Number(payment.amount);
+        const received = Number.isFinite(amount) && amount > 0 ? Math.round(amount) : 0;
+        gross += received;
+        if (received > 0 && payment.method === 'bKash') {
+            hasBkash = true;
+            fee += Math.round(received * 0.015);
+        }
+    }
+    return { gross, fee, net: gross - fee, hasBkash };
+}
+
+function grossPaymentForNet(net, method) {
+    const target = Math.max(0, Math.round(net));
+    if (method !== 'bKash') return target;
+    let gross = Math.round(target / 0.985);
+    while (gross - Math.round(gross * 0.015) < target) gross++;
+    while (gross > 0 && gross - 1 - Math.round((gross - 1) * 0.015) >= target) gross--;
+    return gross;
+}
+
+function validateTransactionAmounts() {
+    const inputs = [$('primaryAdvanceAmount'), ...advanceTransactionRows().map(row => row.querySelector('.transaction-amount'))];
+    return inputs.every(input => input.checkValidity() && Number.isSafeInteger(Number(input.value)));
+}
+
 function syncAdvanceTransactionControls() {
+    const primaryDate = $('advanceDetails').querySelector('input[type="date"]');
+    const primaryReference = $('advanceDetails').querySelector('input[placeholder="Transaction ID"]');
+    $('primaryDatePrint').textContent = primaryDate.value;
+    $('primaryReferencePrint').textContent = primaryReference.value;
+    const primaryAmount = $('primaryAdvanceAmount').value;
+    $('primaryAmountPrint').textContent = primaryAmount === '' ? '' : fmt(num($('primaryAdvanceAmount')));
+
     $('advanceTransactionTools').hidden = $('paymentType').value !== 'advance';
     const rows = advanceTransactionRows();
     let filled = false;
@@ -1604,7 +1633,9 @@ function syncAdvanceTransactionControls() {
         const reference = row.querySelector('.transaction-reference').value;
         row.querySelector('.transaction-date-print').textContent = date;
         row.querySelector('.transaction-reference-print').textContent = reference;
-        const empty = !date && !method && !reference.trim();
+        const amountField = row.querySelector('.transaction-amount');
+        row.querySelector('.transaction-amount-print').textContent = amountField.value === '' ? '' : fmt(num(amountField));
+        const empty = !date && !method && !reference.trim() && amountField.value === '';
         row.classList.toggle('is-empty-transaction', empty);
         filled = filled || !empty;
     }
@@ -1645,6 +1676,11 @@ function addAdvanceTransactionRow(saved = null, markDirty = true) {
             <input class="transaction-reference noprint" placeholder="Transaction ID" aria-label="Additional transaction reference">
             <div class="transaction-reference-print transaction-print-value printonly"></div>
         </div>
+        <div>
+            <label>Amount (BDT)</label>
+            <input class="transaction-amount noprint" type="number" min="0" step="1" placeholder="0" aria-label="Additional transaction amount in BDT">
+            <div class="transaction-amount-print transaction-print-value printonly"></div>
+        </div>
         <button type="button" class="secondary transaction-remove noprint">× Remove transaction</button>
     `;
     const icons = {'bKash':'bkash.webp', 'Bank Transfer':'bank.webp', 'Cash':'cash.webp'};
@@ -1678,12 +1714,13 @@ function addAdvanceTransactionRow(saved = null, markDirty = true) {
     };
     row.querySelector('.transaction-remove').onclick = () => {
         row.remove();
-        syncAdvanceTransactionControls();
+        calc();
         if (typeof changed === 'function') changed();
     };
     if (saved && typeof saved === 'object') {
         row.querySelector('.transaction-date').value = typeof saved.date === 'string' ? saved.date : '';
         row.querySelector('.transaction-reference').value = typeof saved.reference === 'string' ? saved.reference : '';
+        row.querySelector('.transaction-amount').value = typeof saved.amount === 'string' ? saved.amount : '';
         choose(saved.method);
     }
     $('extraAdvanceTransactions').append(row);
