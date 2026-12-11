@@ -46,27 +46,52 @@
   .pdf-export #paymentDetailsHeading.no-payment-type { display: none !important; }
   #advanceDetails[hidden], #advanceRow[hidden], #paymentStatusRow[hidden] { display: none !important; }
 
-  /* Additional advance transactions: preserve the original three-column layout. */
+  /* Transaction editor: equal columns, input heights, and padding. */
+  #advanceDetails:not([hidden]), #advanceDetails .advance-transaction {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px; align-items: start;
+  }
+  #advanceDetails > div, #advanceDetails .advance-transaction > div { min-width: 0; }
+  #advanceDetails label { display: block; height: 16px; line-height: 16px; margin: 0 0 6px; font-size: 12px; }
+  #advanceDetails input:not([type="hidden"]), #advanceDetails .payment-selected {
+    width: 100%; min-width: 0; box-sizing: border-box; height: 46px; min-height: 46px;
+    margin: 0; padding: 10px 12px; border: 1px solid #d8dde2; border-radius: 6px;
+    font: 14px Arial,sans-serif; color: #20252b; background: white;
+  }
+  #advanceDetails input[type="number"] { text-align: right; }
+  #advanceDetails input[type="date"] { text-align: left; }
+  #advanceDetails .payment-selected { display: flex; align-items: center; gap: 7px; text-align: left; }
+  #advanceDetails .payment-selected img { width: 28px; height: 24px; flex: 0 0 28px; object-fit: contain; }
+  #advanceDetails .payment-selected span:not(.payment-arrow) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #advanceDetails .payment-selected .payment-arrow { flex: 0 0 auto; margin: 0; font-size: 14px; }
+  #advanceDetails .payment-options button { font-size: 13px; padding: 10px; gap: 8px; }
   #extraAdvanceTransactions, #advanceTransactionTools { grid-column: 1 / -1; min-width: 0; }
   #extraAdvanceTransactions:empty, #advanceTransactionTools[hidden] { display: none !important; }
-  #extraAdvanceTransactions { display: grid; gap: 14px; }
-  .advance-transaction { border-top: 1px solid #e1e5e9; padding-top: 10px; min-width: 0; break-inside: avoid; }
-  .advance-transaction > div { min-width: 0; }
-  .advance-transaction .transaction-remove { grid-column: 1 / -1; justify-self: end; font-size: 12px; padding: 6px 10px; }
-  .advance-transaction .transaction-print-value { overflow-wrap: anywhere; white-space: pre-wrap; padding: 3px; }
-  .advance-transaction .payment-selected span { min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 650px) {
-    #advanceDetails:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #extraAdvanceTransactions { display: grid; gap: 12px; }
+  #advanceDetails .advance-transaction { border-top: 1px solid #e1e5e9; padding-top: 12px; break-inside: avoid; }
+  #advanceDetails .transaction-remove { grid-column: 1 / -1; justify-self: end; margin: 0; font-size: 12px; padding: 7px 10px; }
+  #advanceDetails .transaction-print-value { overflow-wrap: anywhere; white-space: pre-wrap; padding: 3px 0; }
+  #advanceDetails .transaction-amount-print { font-weight: bold; }
+  @media screen and (max-width: 680px) {
+    #advanceDetails:not([hidden]), #advanceDetails .advance-transaction { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    #advanceDetails input:not([type="hidden"]), #advanceDetails .payment-selected { padding: 8px 9px; font-size: 13px; }
+    #advanceDetails .payment-selected img { width: 22px; height: 22px; flex-basis: 22px; }
+  }
+  @media screen and (max-width: 350px) {
+    #advanceDetails:not([hidden]), #advanceDetails .advance-transaction { grid-template-columns: minmax(0,1fr); }
   }
   @media print {
-    #advanceDetails:not([hidden]), .advance-transaction { grid-template-columns: repeat(3,minmax(0,1fr)); }
-    .advance-transaction.is-empty-transaction { display: none !important; }
-    .advance-transaction .transaction-print-value { display: block; }
-    #extraAdvanceTransactions.no-filled-transactions { display: none !important; }
+    #advanceDetails:not([hidden]), #advanceDetails .advance-transaction { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+    #advanceDetails .advance-transaction.is-empty-transaction, #extraAdvanceTransactions.no-filled-transactions { display: none !important; }
+    #advanceDetails .transaction-print-value, #advanceDetails .payment-method-print { display: block !important; font-size: 11px; line-height: 1.4; }
+    #advanceDetails label { height: auto; margin-bottom: 4px; line-height: 1.3; font-size: 10px; }
+    #advanceDetails .payment-method-print img { width: 23px; height: 18px; margin-right: 3px; }
   }
-  .pdf-export-page #advanceDetails:not([hidden]), .pdf-export-page .advance-transaction { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .pdf-export-page .advance-transaction.is-empty-transaction, .pdf-export-page #extraAdvanceTransactions.no-filled-transactions { display: none !important; }
-  .pdf-export-page .advance-transaction .transaction-print-value { display: block; }
+  .pdf-export-page #advanceDetails:not([hidden]), .pdf-export-page #advanceDetails .advance-transaction { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .pdf-export-page #advanceDetails .advance-transaction.is-empty-transaction, .pdf-export-page #extraAdvanceTransactions.no-filled-transactions { display: none !important; }
+  .pdf-export-page #advanceDetails .transaction-print-value, .pdf-export-page #advanceDetails .payment-method-print { display: block !important; font-size: 11px; line-height: 1.4; }
+  .pdf-export-page #advanceDetails label { height: auto; margin-bottom: 4px; line-height: 1.3; font-size: 10px; }
+  .pdf-export-page #advanceDetails .payment-method-print img { width: 23px; height: 18px; margin-right: 3px; }
 </style>
 <link rel="stylesheet" href="css/records.css">
 </head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
@@ -139,7 +164,7 @@
         
         
         
-        <div class="grid" id="advanceDetails"><div><label>Advance payment date</label><input type="date"></div><div><label>Payment method</label>
+        <div class="grid" id="advanceDetails"><div><label>Advance payment date</label><input type="date" class="noprint" aria-label="Advance payment date"><div id="primaryDatePrint" class="transaction-print-value printonly"></div></div><div><label>Payment method</label>
     
     
 <div class="payment-dropdown noprint"
@@ -212,7 +237,8 @@
 
 
 
-</div><div><label>Transaction reference</label><input placeholder="Transaction ID"></div>
+</div><div><label>Transaction reference</label><input class="noprint" placeholder="Transaction ID" aria-label="Transaction reference"><div id="primaryReferencePrint" class="transaction-print-value printonly"></div></div>
+<div><label for="primaryAdvanceAmount">Amount (BDT)</label><input id="primaryAdvanceAmount" class="noprint" type="number" min="0" step="1" placeholder="0" aria-label="First transaction amount in BDT"><div id="primaryAmountPrint" class="transaction-print-value transaction-amount-print printonly"></div></div>
 <div id="extraAdvanceTransactions"></div>
 <div id="advanceTransactionTools" class="noprint" hidden>
     <button type="button" class="secondary" id="addAdvanceTransaction" onclick="addAdvanceTransactionRow()">+ Add Transaction</button>
@@ -294,7 +320,7 @@
     <strong id="roundingPrint">0 Tk</strong>
 </div>
     
-    <div class="line hide-discount-print" id="discountRow"><span>Discount (BDT)</span><input id="discount" class="noprint" aria-label="Discount amount in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="discountPrint"></strong></div><div class="line" id="outstandingSummary" hidden><span>Outstanding/Due</span><strong id="outstandingSummaryAmount">0 Tk</strong></div><div class="line"><span>Total amount</span><strong id="total">0</strong></div><div class="line" id="advanceRow"><span>Advance received (BDT)</span><input id="advance" type="number" min="0" step="1" value="0"></div>
+    <div class="line hide-discount-print" id="discountRow"><span>Discount (BDT)</span><input id="discount" class="noprint" aria-label="Discount amount in BDT" type="number" min="0" step="1" value="0"><strong class="printonly" id="discountPrint"></strong></div><div class="line" id="outstandingSummary" hidden><span>Outstanding/Due</span><strong id="outstandingSummaryAmount">0 Tk</strong></div><div class="line"><span>Total amount</span><strong id="total">0</strong></div><div class="line" id="advanceRow"><span>Advance received (BDT)</span><input id="advance" type="hidden" value="0"><strong id="advanceTotalText">0 Tk</strong></div>
     
     
 <!-- bKash Charge -->
@@ -342,12 +368,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=advance-transactions1"></script>
+<script src="js/script.js?v=advance-transactions2"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=advance-transactions1"></script>
+<script src="js/records.js?v=advance-transactions2"></script>
 </body>
 </html>
