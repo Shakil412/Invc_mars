@@ -190,6 +190,7 @@ function calc(fillFullPayment = false) {
     }
 
     $('paymentDetailsHeading').classList.toggle('no-payment-type', isNone);
+    syncAdvanceTransactionControls();
 
     $('codHighlight').hidden = !isDirectPayment;
 
@@ -1113,7 +1114,7 @@ async function downloadInvoicePDF() {
         const breaks = Array.from(
 
             copy.querySelectorAll(
-                'header, h2, tr, .line, .terms li, footer'
+                'header, h2, tr, .line, .advance-transaction, .terms li, footer'
             )
 
         )
@@ -1574,3 +1575,144 @@ $('paymentType').addEventListener('change', () => {
 // Initialize delivery status
 
 updateDeliveryStatus();
+
+
+// =================================
+// ADDITIONAL ADVANCE TRANSACTION DETAILS
+// The original payment method and advance amount calculation are unchanged.
+// =================================
+
+function advanceTransactionRows() {
+    return Array.from($('extraAdvanceTransactions').children);
+}
+
+function readAdvanceTransactions() {
+    return advanceTransactionRows().map(row => ({
+        date: row.querySelector('.transaction-date').value,
+        method: row.querySelector('.transaction-method').value,
+        reference: row.querySelector('.transaction-reference').value
+    }));
+}
+
+function syncAdvanceTransactionControls() {
+    $('advanceTransactionTools').hidden = $('paymentType').value !== 'advance';
+    const rows = advanceTransactionRows();
+    let filled = false;
+    for (const row of rows) {
+        const date = row.querySelector('.transaction-date').value;
+        const method = row.querySelector('.transaction-method').value;
+        const reference = row.querySelector('.transaction-reference').value;
+        row.querySelector('.transaction-date-print').textContent = date;
+        row.querySelector('.transaction-reference-print').textContent = reference;
+        const empty = !date && !method && !reference.trim();
+        row.classList.toggle('is-empty-transaction', empty);
+        filled = filled || !empty;
+    }
+    $('extraAdvanceTransactions').classList.toggle('no-filled-transactions', !filled);
+}
+
+function addAdvanceTransactionRow(saved = null, markDirty = true) {
+    const row = document.createElement('div');
+    row.className = 'grid advance-transaction';
+    row.innerHTML = `
+        <div>
+            <label>Advance payment date</label>
+            <input class="transaction-date noprint" type="date" aria-label="Additional advance payment date">
+            <div class="transaction-date-print transaction-print-value printonly"></div>
+        </div>
+        <div>
+            <label>Payment method</label>
+            <div class="payment-dropdown noprint">
+                <button type="button" class="payment-selected" aria-label="Select additional payment method" aria-expanded="false">
+                    <img class="transaction-selected-icon" alt="" hidden>
+                    <span class="transaction-selected-text">Select payment method</span>
+                    <span class="payment-arrow">▾</span>
+                </button>
+                <div class="payment-options" hidden>
+                    <button type="button" data-method="bKash"><img src="assets/bkash.webp" alt=""><span>bKash</span></button>
+                    <button type="button" data-method="Bank Transfer"><img src="assets/bank.webp" alt=""><span>Bank Transfer</span></button>
+                    <button type="button" data-method="Cash"><img src="assets/cash.webp" alt=""><span>Cash</span></button>
+                </div>
+            </div>
+            <input class="transaction-method noprint" type="hidden">
+            <div class="payment-method-print printonly">
+                <img class="transaction-print-icon" alt="" hidden>
+                <span class="transaction-method-print"></span>
+            </div>
+        </div>
+        <div>
+            <label>Transaction reference</label>
+            <input class="transaction-reference noprint" placeholder="Transaction ID" aria-label="Additional transaction reference">
+            <div class="transaction-reference-print transaction-print-value printonly"></div>
+        </div>
+        <button type="button" class="secondary transaction-remove noprint">× Remove transaction</button>
+    `;
+    const icons = {'bKash':'bkash.webp', 'Bank Transfer':'bank.webp', 'Cash':'cash.webp'};
+    const dropdown = row.querySelector('.payment-dropdown');
+    const selected = row.querySelector('.payment-selected');
+    const options = row.querySelector('.payment-options');
+    const methodInput = row.querySelector('.transaction-method');
+    function close() {
+        options.hidden = true;
+        selected.setAttribute('aria-expanded','false');
+    }
+    function choose(method, notify = false) {
+        method = Object.hasOwn(icons, method) ? method : '';
+        methodInput.value = method;
+        row.querySelector('.transaction-selected-text').textContent = method || 'Select payment method';
+        row.querySelector('.transaction-method-print').textContent = method;
+        for (const img of row.querySelectorAll('.transaction-selected-icon, .transaction-print-icon')) {
+            img.hidden = !method;
+            if (method) img.src = 'assets/' + icons[method];
+        }
+        close();
+        if (notify) methodInput.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    selected.onclick = () => {
+        options.hidden = !options.hidden;
+        selected.setAttribute('aria-expanded', String(!options.hidden));
+    };
+    options.onclick = event => {
+        const button = event.target.closest('[data-method]');
+        if (button) choose(button.dataset.method, true);
+    };
+    row.querySelector('.transaction-remove').onclick = () => {
+        row.remove();
+        syncAdvanceTransactionControls();
+        if (typeof changed === 'function') changed();
+    };
+    if (saved && typeof saved === 'object') {
+        row.querySelector('.transaction-date').value = typeof saved.date === 'string' ? saved.date : '';
+        row.querySelector('.transaction-reference').value = typeof saved.reference === 'string' ? saved.reference : '';
+        choose(saved.method);
+    }
+    $('extraAdvanceTransactions').append(row);
+    syncAdvanceTransactionControls();
+    if (markDirty && typeof changed === 'function') changed();
+    return row;
+}
+
+function restoreAdvanceTransactions(serialized) {
+    $('extraAdvanceTransactions').replaceChildren();
+    let rows = [];
+    try {
+        const parsed = JSON.parse(serialized || '[]');
+        if (Array.isArray(parsed)) rows = parsed;
+    } catch {}
+    for (const row of rows) {
+        if (row && typeof row === 'object') addAdvanceTransactionRow(row, false);
+    }
+    syncAdvanceTransactionControls();
+}
+
+function closeExtraPaymentMenus(event) {
+    for (const row of advanceTransactionRows()) {
+        const dropdown = row.querySelector('.payment-dropdown');
+        if (event.type === 'click' && dropdown.contains(event.target)) continue;
+        if (event.type === 'keydown' && event.key !== 'Escape') continue;
+        dropdown.querySelector('.payment-options').hidden = true;
+        dropdown.querySelector('.payment-selected').setAttribute('aria-expanded', 'false');
+    }
+}
+document.addEventListener('click', closeExtraPaymentMenus);
+document.addEventListener('keydown', closeExtraPaymentMenus);
