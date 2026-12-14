@@ -804,6 +804,127 @@ window.addEventListener(
 // DIRECT PDF DOWNLOAD
 // =================================
 
+// All measurements use the exact desktop-sized document that html2canvas renders.
+// The editor's mobile viewport and Android's text autosizing must not affect the PDF.
+const PDF_VIEWPORT_WIDTH = 794;
+const PDF_VIEWPORT_HEIGHT = 1123;
+const PDF_CONTENT_WIDTH = 718;
+const PDF_RENDER_SCALE = 1.8;
+
+function measureInvoicePDFLayout(page) {
+    const bounds = page.getBoundingClientRect();
+    const visibleRect = element => {
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 ? rect : null;
+    };
+
+    const candidates = Array.from(page.querySelectorAll(
+        'header, h2, tr, #advanceDetails, .advance-transaction, ' +
+        '#codHighlight, #outstandingRow, .line, #pendingWeightNote, ' +
+        '#notesSection, .terms, .terms > ol > li, .terms .agreement, footer'
+    )).map(visibleRect).filter(Boolean);
+
+    // Do not leave a section heading alone at the bottom of a page.
+    // Keep it with its first visible content, not with an entire long table/list.
+    const headingRanges = [];
+    for (const heading of page.querySelectorAll('h2')) {
+        const headingRect = visibleRect(heading);
+        if (!headingRect) continue;
+        let next = heading.nextElementSibling;
+        while (next && !visibleRect(next)) next = next.nextElementSibling;
+        if (!next) continue;
+
+        let firstContent = visibleRect(next);
+        if (next.matches('.scroll')) {
+            const rows = Array.from(next.querySelectorAll('tbody tr')).map(visibleRect).filter(Boolean);
+            firstContent = rows[0] || visibleRect(next.querySelector('thead') || next);
+        } else if (next.matches('ol, ul')) {
+            firstContent = Array.from(next.children).map(visibleRect).find(Boolean) || firstContent;
+        } else if (next.id === 'advanceDetails') {
+            // The first four cells form one transaction row.
+            const cells = Array.from(next.children).slice(0, 4).map(visibleRect).filter(Boolean);
+            if (cells.length) firstContent = {bottom: Math.max(...cells.map(rect => rect.bottom))};
+        }
+        if (firstContent) headingRanges.push({
+            top: headingRect.top,
+            bottom: firstContent.bottom
+        });
+    }
+
+    const breaks = candidates
+        .map(rect => rect.top)
+        .filter(top => !headingRanges.some(range => top > range.top + 0.5 && top < range.bottom - 0.5))
+        .map(top => top - bounds.top)
+        .filter(top => top >= 0 && top < bounds.height)
+        .sort((a, b) => a - b);
+
+    return {width: Math.ceil(bounds.width), height: Math.ceil(bounds.height), breaks};
+}
+
+function chooseInvoicePDFPageEnd(start, canvasHeight, maxSlice, breaks) {
+    const limit = Math.min(start + maxSlice, canvasHeight);
+    if (limit === canvasHeight) return limit;
+
+    // An earlier clean break is preferable to slicing through a heading or a row.
+    // For an oversized single block, fall back to the available page height.
+    const safe = breaks.filter(point => point > start + 8 && point <= limit).pop();
+    return safe === undefined ? limit : safe;
+}
+
+async function prepareInvoicePDFClone(clonedDocument, clonedPage) {
+    const clonedHost = clonedPage.closest('.pdf-export');
+    if (!clonedHost) throw new Error('PDF export container was not found.');
+
+    // Keep only the export snapshot; remove the responsive editor and duplicate IDs
+    // from the rendering document (the actual invoice editor remains unchanged).
+    clonedDocument.body.replaceChildren(clonedHost);
+    const viewport = clonedDocument.querySelector('meta[name="viewport"]');
+    if (viewport) viewport.content = 'width=794, initial-scale=1';
+
+    const style = clonedDocument.createElement('style');
+    style.textContent = `
+        html, body {
+            width: ${PDF_VIEWPORT_WIDTH}px !important;
+            min-width: ${PDF_VIEWPORT_WIDTH}px !important;
+            max-width: ${PDF_VIEWPORT_WIDTH}px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+            -webkit-text-size-adjust: none !important;
+            text-size-adjust: none !important;
+        }
+        .pdf-export, .pdf-export * {
+            -webkit-text-size-adjust: none !important;
+            text-size-adjust: none !important;
+        }
+        .pdf-export {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: ${PDF_CONTENT_WIDTH}px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        main.pdf-export-page {
+            width: ${PDF_CONTENT_WIDTH}px !important;
+            min-width: ${PDF_CONTENT_WIDTH}px !important;
+            max-width: ${PDF_CONTENT_WIDTH}px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+        }
+    `;
+    clonedDocument.head.appendChild(style);
+
+    if (clonedDocument.fonts) await clonedDocument.fonts.ready;
+    await Promise.all(Array.from(clonedPage.querySelectorAll('img'), img =>
+        img.decode ? img.decode().catch(() => {}) : Promise.resolve()
+    ));
+
+    // Reading geometry here forces layout AFTER the fixed viewport/fonts are applied.
+    return measureInvoicePDFLayout(clonedPage);
+}
+
 async function downloadInvoicePDF() {
 
     const button = $('downloadPDF');
@@ -917,6 +1038,12 @@ async function downloadInvoicePDF() {
         copy.classList.toggle('wholesale-pdf-mode', document.body.classList.contains('wholesale-pdf-mode'));
 
         host.appendChild(copy);
+        // Do not stretch the phone's visible page or change its scroll position.
+        // The real export position is set inside html2canvas's cloned document.
+        host.style.position = 'fixed';
+        host.style.left = '-10000px';
+        host.style.top = '0';
+        host.setAttribute('aria-hidden', 'true');
 
         document.body.appendChild(host);
 
@@ -964,34 +1091,22 @@ async function downloadInvoicePDF() {
         );
 
 
-        // Render invoice canvas
-
-        const canvas =
-            await window.html2canvas(copy, {
-
-                scale: 1.8,
-
-                backgroundColor: '#ffffff',
-
-                useCORS: true,
-
-                scrollX: 0,
-
-                scrollY: 0,
-
-                windowWidth: 794,
-
-                windowHeight: Math.max(
-                    1123,
-                    copy.scrollHeight + 40
-                ),
-
-                width: copy.offsetWidth,
-
-                height: copy.scrollHeight
-
-            });
-
+        // Render at one fixed desktop viewport on both mobile and desktop.
+        // Do not pass live-page width/height: html2canvas must measure the
+        // final cloned layout, otherwise text scaling can crop the last page.
+        let renderLayout;
+        const canvas = await window.html2canvas(copy, {
+            scale: PDF_RENDER_SCALE,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: PDF_VIEWPORT_WIDTH,
+            windowHeight: PDF_VIEWPORT_HEIGHT,
+            onclone: async (clonedDocument, clonedPage) => {
+                renderLayout = await prepareInvoicePDFClone(clonedDocument, clonedPage);
+            }
+        });
 
         // Check canvas
 
@@ -1093,38 +1208,16 @@ async function downloadInvoicePDF() {
             pageWidth
         );
 
-        const ratio =
-            canvas.width /
-            copy.offsetWidth;
+        if (!renderLayout || renderLayout.width <= 0 || renderLayout.height <= 0) {
+            throw new Error('Could not measure the PDF export layout.');
+        }
 
-        const top =
-            copy.getBoundingClientRect().top;
-
-
-        // Find safe page breaks
-
-        const breaks = Array.from(
-
-            copy.querySelectorAll(
-                'header, h2, tr, .line, .advance-transaction, .terms li, footer'
-            )
-
-        )
-
-        .filter(el =>
-            el.getBoundingClientRect().height > 0
-        )
-
-        .map(el =>
-            Math.floor(
-                (
-                    el.getBoundingClientRect().top -
-                    top
-                ) * ratio
-            )
-        )
-
-        .sort((a, b) => a - b);
+        // Convert CSS-pixel break positions from the exact rendered clone
+        // to image pixels, using its actual canvas height.
+        const ratio = canvas.height / renderLayout.height;
+        const breaks = [...new Set(renderLayout.breaks.map(top => Math.floor(top * ratio)))]
+            .filter(point => point > 0 && point < canvas.height)
+            .sort((a, b) => a - b);
 
 
         // Generate PDF pages
@@ -1133,26 +1226,7 @@ async function downloadInvoicePDF() {
 
         while (y < canvas.height) {
 
-            let end = Math.min(
-                y + maxSlice,
-                canvas.height
-            );
-
-            if (end < canvas.height) {
-
-                const safe = breaks.filter(
-                    b =>
-                        b > y + maxSlice * .65 &&
-                        b <= end
-                ).pop();
-
-                if (safe) {
-
-                    end = safe;
-
-                }
-
-            }
+            const end = chooseInvoicePDFPageEnd(y, canvas.height, maxSlice, breaks);
 
             const slice =
                 document.createElement('canvas');
