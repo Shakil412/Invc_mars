@@ -31,6 +31,54 @@ function price(rm) {
 }
 
 
+// Optional row-level override: blank means use the existing MARS formula.
+// Overrides use whole BDT, consistent with the displayed unit prices.
+function validManualUnitPrice(field) {
+    return field.checkValidity() &&
+        (field.value.trim() === '' || (Number.isSafeInteger(Number(field.value)) && Number(field.value) >= 0));
+}
+
+function resolvedUnitPrice(automatic, field) {
+    return field.value.trim() !== '' && validManualUnitPrice(field) ? Number(field.value) : automatic;
+}
+
+function firstInvalidManualUnitPrice() {
+    if ($('pricingMethod').value === 'flat') return null;
+    return Array.from($('items').rows, row => row.querySelector('.manual-unit-price'))
+        .find(field => !validManualUnitPrice(field)) || null;
+}
+
+function editManualUnitPrice(button) {
+    const row = button.closest('tr');
+    if ($('pricingMethod').value === 'flat') return;
+    row.dataset.manualUnitEditing = 'true';
+    calc();
+    row.querySelector('.manual-unit-price').focus();
+}
+
+function resetManualUnitPrice(button) {
+    const row = button.closest('tr');
+    const field = row.querySelector('.manual-unit-price');
+    field.value = '';
+    delete row.dataset.manualUnitEditing;
+    // Recalculate and mark the invoice dirty for draft/history storage.
+    field.dispatchEvent(new Event('input', {bubbles: true}));
+}
+
+function readManualUnitPrices() {
+    return Array.from($('items').rows, row => row.querySelector('.manual-unit-price').value);
+}
+
+function parseManualUnitPrices(saved) {
+    try {
+        const values = JSON.parse(saved || '[]');
+        return Array.isArray(values) ? values.map(value => typeof value === 'string' ? value : '') : [];
+    } catch {
+        return [];
+    }
+}
+
+
 // =================================
 // ADD PRODUCT ROW
 // =================================
@@ -90,7 +138,19 @@ function add() {
         </td>
 
         <td class="wholesale-pdf-column wholesale-rm-unit"></td>
-        <td class="money unit"></td>
+        <td class="money unit unit-price-cell">
+            <span class="unit-value"></span>
+            <button type="button" class="unit-edit-button noprint"
+                aria-label="Edit BDT unit price" title="Override the automatic BDT unit price"
+                onclick="editManualUnitPrice(this)">Edit</button>
+            <div class="unit-manual-editor noprint" hidden>
+                <input type="number" class="manual-unit-price" min="0" step="1" inputmode="numeric"
+                    aria-label="Manual BDT unit price" title="Leave blank to use the automatic price">
+                <button type="button" class="unit-edit-button"
+                    aria-label="Reset to automatic unit price" title="Restore automatic MARS pricing"
+                    onclick="resetManualUnitPrice(this)">Auto</button>
+            </div>
+        </td>
 
         <td class="money amount"></td>
 
@@ -172,7 +232,7 @@ function calc(fillFullPayment = false) {
 
     $('orderPricingHint').textContent = isFlat
         ? 'Enter the BDT unit price directly and the estimated weight per unit.'
-        : 'Change the exchange rate or weight charge above to recalculate all products. Enter estimated weight per unit.';
+        : 'Change the exchange rate or weight charge to recalculate automatic prices and weight. Click Edit beside BDT / unit to override one product; Auto restores the formula.';
 
 
     // =================================
@@ -252,15 +312,25 @@ function calc(fillFullPayment = false) {
         flatInput.hidden =
             flatInput.disabled = !isFlat;
 
-        let v = isFlat
-            ? num(flatInput)
-            : price(rm);
+        const autoPrice = price(rm);
+        const manualInput = tr.querySelector('.manual-unit-price');
+        const manualOpen = !isFlat &&
+            (tr.dataset.manualUnitEditing === 'true' || manualInput.value.trim() !== '');
+
+        manualInput.disabled = isFlat;
+        manualInput.placeholder = String(autoPrice);
+        tr.querySelector('.unit-edit-button').hidden = isFlat || manualOpen;
+        tr.querySelector('.unit-manual-editor').hidden = !manualOpen;
+        tr.classList.toggle('manual-unit-open', manualOpen);
+        manualInput.setAttribute('aria-invalid', String(!isFlat && !validManualUnitPrice(manualInput)));
+
+        let v = isFlat ? num(flatInput) : resolvedUnitPrice(autoPrice, manualInput);
 
         const gramsInput =
             tr.querySelector('.grams');
 
-        tr.querySelector('.unit').textContent =
-            fmt(v);
+        // This plain-text value is always used for both PDF export methods.
+        tr.querySelector('.unit-value').textContent = fmt(v);
 
         tr.querySelector('.amount').textContent =
             fmt(v * q);
@@ -269,8 +339,13 @@ function calc(fillFullPayment = false) {
             ? rm.toFixed(2) : '';
         tr.querySelector('.wholesale-fx').textContent = showWholesaleRates
             ? num($('fx')).toFixed(2) : '';
+        const hasManualPrice = !isFlat && manualInput.value.trim() !== '' && validManualUnitPrice(manualInput);
+        const wholesaleBase = rm * num($('fx'));
         tr.querySelector('.wholesale-markup').textContent = showWholesaleRates
-            ? num($('wholesalePercent')).toString() + '%' : '';
+            ? (hasManualPrice
+                ? (wholesaleBase > 0 ? ((v / wholesaleBase - 1) * 100).toFixed(2) + '%' : '—')
+                : num($('wholesalePercent')).toString() + '%')
+            : '';
 
         subtotal += v * q;
 
@@ -553,6 +628,13 @@ async function printInvoice(download = false) {
 
     }
 
+
+    const invalidManualPrice = firstInvalidManualUnitPrice();
+    if (invalidManualPrice) {
+        alert('Enter a valid non-negative whole BDT unit price, or click Auto to restore MARS pricing.');
+        invalidManualPrice.focus();
+        return;
+    }
 
     // Validate flat price
 
