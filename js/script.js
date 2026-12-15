@@ -901,7 +901,7 @@ function measureInvoicePDFLayout(page) {
     };
 
     const candidates = Array.from(page.querySelectorAll(
-        'header, h2, tr, #advanceDetails, .advance-transaction, ' +
+        'header, h2, tr, #advanceDetails, .advance-transaction, #compactPaidPaymentDetails, ' +
         '#codHighlight, #outstandingRow, .line, #pendingWeightNote, ' +
         '#notesSection, .terms, .terms > ol > li, .terms .agreement, footer'
     )).map(visibleRect).filter(Boolean);
@@ -1118,6 +1118,7 @@ async function downloadInvoicePDF() {
         }
 
         copy.classList.toggle('wholesale-pdf-mode', document.body.classList.contains('wholesale-pdf-mode'));
+        copy.classList.toggle('paid-method-only-pdf', document.body.classList.contains('paid-method-only-pdf'));
 
         host.appendChild(copy);
         // Do not stretch the phone's visible page or change its scroll position.
@@ -1772,6 +1773,24 @@ function validateTransactionAmounts() {
     return inputs.every(input => input.checkValidity() && Number.isSafeInteger(Number(input.value)));
 }
 
+// PDF preference is separate from transaction amounts and saved records.
+function syncPaidPaymentPDF() {
+    const isPaid = $('paymentType').value === 'paid';
+    const compact = isPaid && !$('showFullPaidDetails').checked;
+    $('fullyPaidPdfSettings').hidden = !isPaid;
+    $('compactPaidPaymentDetails').hidden = !compact;
+    document.body.classList.toggle('paid-method-only-pdf', compact);
+
+    const methods = [
+        $('paymentMethod').value,
+        ...readAdvanceTransactions().map(transaction => transaction.method)
+    ];
+    const distinct = [...new Set(methods.filter(Boolean))];
+    $('compactPaidPaymentMethods').textContent = compact
+        ? distinct.join(', ') || 'Not specified'
+        : '';
+}
+
 function syncAdvanceTransactionControls() {
     const primaryDate = $('advanceDetails').querySelector('input[type="date"]');
     const primaryReference = $('advanceDetails').querySelector('input[placeholder="Transaction ID"]');
@@ -1796,6 +1815,7 @@ function syncAdvanceTransactionControls() {
         filled = filled || !empty;
     }
     $('extraAdvanceTransactions').classList.toggle('no-filled-transactions', !filled);
+    syncPaidPaymentPDF();
 }
 
 function addAdvanceTransactionRow(saved = null, markDirty = true) {
