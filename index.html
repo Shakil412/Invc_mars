@@ -120,6 +120,34 @@
     .unit-price-cell .unit-value { display: inline !important; }
   }
   .pdf-export-page .unit-price-cell .unit-value { display: inline !important; }
+  /* Fully Paid: keep transaction editor available, but simplify PDF when requested. */
+  #fullyPaidPdfSettings { margin: 12px 0 16px; }
+  #fullyPaidPdfSettings label {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0;
+    font-size: 13px; line-height: 1.4; cursor: pointer;
+  }
+  #showFullPaidDetails {
+    width: 16px; height: 16px; flex: 0 0 16px; padding: 0; margin: 0;
+    accent-color: #78142d; cursor: pointer;
+  }
+  #compactPaidPaymentDetails { display: none; }
+  #compactPaidPaymentDetails .compact-method-label {
+    display: block; font-size: 10px; color: #56616e; margin: 0 0 4px;
+  }
+  #compactPaidPaymentMethods {
+    font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere;
+  }
+  @media print {
+    body.paid-method-only-pdf #advanceDetails { display: none !important; }
+    body.paid-method-only-pdf #compactPaidPaymentDetails:not([hidden]) {
+      display: block !important; break-inside: avoid; page-break-inside: avoid;
+    }
+    body.paid-method-only-pdf #paymentDetailsHeading { break-after: avoid; page-break-after: avoid; }
+  }
+  .pdf-export-page.paid-method-only-pdf #advanceDetails { display: none !important; }
+  .pdf-export-page.paid-method-only-pdf #compactPaidPaymentDetails:not([hidden]) {
+    display: block !important; break-inside: avoid;
+  }
 </style>
 <link rel="stylesheet" href="css/records.css">
 </head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
@@ -192,7 +220,13 @@
         
         
         
-        <div class="grid" id="advanceDetails"><div><label>Advance payment date</label><input type="date" class="noprint" aria-label="Advance payment date"><div id="primaryDatePrint" class="transaction-print-value printonly"></div></div><div><label>Payment method</label>
+        <div id="fullyPaidPdfSettings" class="noprint" hidden>
+    <label for="showFullPaidDetails">
+        <input type="checkbox" id="showFullPaidDetails">
+        Show full payment details in PDF
+    </label>
+</div>
+<div class="grid" id="advanceDetails"><div><label>Advance payment date</label><input type="date" class="noprint" aria-label="Advance payment date"><div id="primaryDatePrint" class="transaction-print-value printonly"></div></div><div><label>Payment method</label>
     
     
 <div class="payment-dropdown noprint"
@@ -274,6 +308,11 @@
 </div>
     
     
+<div id="compactPaidPaymentDetails" class="printonly" hidden>
+    <div class="compact-method-label">Payment method</div>
+    <div id="compactPaidPaymentMethods"></div>
+</div>
+
 <div id="codHighlight" hidden>
 
     <span id="paymentHeading">
@@ -396,12 +435,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=manual-unit-price4"></script>
+<script src="js/script.js?v=paid-pdf-detail5"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=manual-unit-price4"></script>
+<script src="js/records.js?v=paid-pdf-detail5"></script>
 </body>
 </html>
