@@ -202,7 +202,9 @@ function calc(fillFullPayment = false) {
 
     const isBank = paymentType === 'bank';
 
-    const isDirectPayment = isCOD || isBank;
+    const isUnpaid = paymentType === 'unpaid';
+
+    const isDirectPayment = isCOD || isBank || isUnpaid;
 
 
     // =================================
@@ -254,13 +256,13 @@ function calc(fillFullPayment = false) {
 
     $('codHighlight').hidden = !isDirectPayment;
 
-    $('paymentHeading').textContent = isBank
-        ? 'BANK TRANSFER/DEPOSIT'
-        : 'CASH ON DELIVERY (COD)';
+    $('paymentHeading').textContent = isUnpaid
+        ? 'UNPAID'
+        : isBank ? 'BANK TRANSFER/DEPOSIT' : 'CASH ON DELIVERY (COD)';
 
-    $('paymentDescription').textContent = isBank
-        ? 'Payment via bank transfer/deposit'
-        : 'Full payment upon delivery';
+    $('paymentDescription').textContent = isUnpaid
+        ? 'Payment not yet received'
+        : isBank ? 'Payment via bank transfer/deposit' : 'Full payment upon delivery';
 
 
     // =================================
@@ -521,7 +523,7 @@ function calc(fillFullPayment = false) {
     const bkashCharge = isDirectPayment || isNone ? 0 : payments.fee;
     const isBkash = !isDirectPayment && !isNone && payments.hasBkash;
 
-    $('advance').value = payments.gross;
+    $('advance').value = isUnpaid ? 0 : payments.gross;
     $('advanceTotalText').textContent = fmt(advanceReceived);
     syncAdvanceTransactionControls();
 
@@ -1657,6 +1659,12 @@ function updateDeliveryStatus() {
 
     }
 
+
+    // Explicit Unpaid: unlike None, display the payment status in the PDF.
+    else if (paymentType === 'unpaid') {
+        heading.textContent = 'UNPAID';
+        description.textContent = 'Payment not yet received';
+    }
 
     // Fully Paid: use the existing payment highlight in screen and PDF.
     else if (isFullyPaid) {
