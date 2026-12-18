@@ -163,9 +163,31 @@
     #pendingInvoiceActions { margin-left: 0; }
     #pendingToolbarStatus { text-align: left; }
   }
+  #recordPanel .mark-paid-button { background: #197041; color: #fff; }
+  #recordPanel .mark-paid-button:hover { background: #135a35; }
+  #recordPanel .payment-settlement {
+    border: 1px solid #c9e1d1; border-radius: 8px; padding: 14px;
+    margin: 8px 4px 4px; background: #f4faf6;
+  }
+  #recordPanel .payment-settlement p { margin: 0 0 12px; line-height: 1.45; }
+  #recordPanel .settlement-fields {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px;
+    margin: 10px 0;
+  }
+  #recordPanel .settlement-fields label { display: block; margin: 0; min-width: 0; }
+  #recordPanel .settlement-fields input, #recordPanel .settlement-fields select {
+    display: block; height: 42px; margin: 5px 0 0; width: 100%;
+    padding: 9px 10px;
+  }
+  #recordPanel .settlement-status { font-size: 12px; color: #78142d; }
+  #recordPanel .settlement-status:empty { display: none; }
+  #recordPanel .paid-list-badge { color: #197041; font-weight: bold; }
+  @media screen and (max-width: 650px) {
+    #recordPanel .settlement-fields { grid-template-columns: minmax(0,1fr); }
+  }
 </style>
 <link rel="stylesheet" href="css/records.css">
-</head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
+</head><body><nav id="recordNav" class="noprint"><strong>MARS EXPRESS</strong><button data-view="new">New Invoice</button><button data-view="draft">Draft Invoices</button><button data-view="final">Invoice History</button><button data-view="due">Pending Payments</button><button data-view="paid">Paid</button><button data-view="dashboard">Dashboard</button><button id="saveDraft">Save Draft</button><button id="saveFinal">Save Invoice</button><span id="recordStatus" role="status"></span></nav><section id="recordPanel" class="noprint" hidden></section><main><header><div style="display:flex;align-items:center;gap:12px"><img alt="MARS Express logo" style="width:100px;height:100px;object-fit:cover;border-radius:50%;flex-shrink:0" src="assets/logo.jpg"><div><input id="brand" value="MARS Express" aria-label="Business name" style="font-size:22px;font-weight:bold;border:0;padding:0"><div style="letter-spacing:2px;color:#ef531e;margin-top:7px">Shop Today Smile Tomorrow.</div><div class="contact">WhatsApp: <a href="https://wa.me/601124291373">+601124291373</a></div></div></div><h1>INVOICE</h1></header><div class="noprint customer-tools"><button type="button" class="secondary" id="connectDB">Connect Customer Database</button> <button type="button" class="secondary" id="disconnectDB">Disconnect</button><p id="dbStatus" aria-live="polite">Database not connected</p></div><h2>Invoice details</h2><div class="grid"><div><label>Invoice number</label><input id="inv"></div><div><label>Order date</label><input type="date" id="date"></div><div><label>Customer name</label>
 <input id="customerName" placeholder="Full name"> 
 
 </div><div><label>Phone number</label><input id="customerPhone" type="tel" placeholder="Phone / WhatsApp"><small id="lookupStatus" class="noprint" aria-live="polite"></small></div><div class="address-field">
@@ -196,6 +218,7 @@
 
         <select id="paymentType">
             <option value="none" selected>None</option>
+            <option value="unpaid">Unpaid</option>
             <option value="advance">Advance Payment</option>
             <option value="paid">Fully Paid</option>
             <option value="cod">Cash on Delivery (COD)</option>
@@ -456,12 +479,12 @@
 <script src="js/vendor/jspdf.umd.min.js"></script>
 
 <!-- Main Invoice Script -->
-<script src="js/script.js?v=paid-pdf-detail5"></script>
+<script src="js/script.js?v=unpaid-payment3"></script>
 
 <!-- Customer Database -->
 <script src="js/customers.js"></script>
 <script src="js/product-title.js?v=1"></script>
 
-<script src="js/records.js?v=pending-invoice1"></script>
+<script src="js/records.js?v=unpaid-payment3"></script>
 </body>
 </html>
